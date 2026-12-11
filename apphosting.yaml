@@ -1,0 +1,15 @@
+runConfig:
+  cpu: 1
+  memoryMiB: 2048
+  minInstances: 0
+  maxInstances: 1
+  concurrency: 20
+
+env:
+  - variable: LOCAL_PMD_EDRPOUS
+    value: "42326482;01993457"
+  - variable: ACCESS_PIN
+    value: "2026"
+  # Опційно додайте GCS_BUCKET для постійного збереження кешу між перезапусками контейнера:
+  # - variable: GCS_BUCKET
+  #   value: "ваш-bucket-name"
