@@ -5,7 +5,9 @@ import type { ExecutivePulseReport } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const pulse = await readJsonState<ExecutivePulseReport>("reports/latest_pulse.json");
+  const raw = await readJsonState<ExecutivePulseReport>("reports/latest_pulse.json");
+  const pulse =
+    raw && raw.kpi1 && (raw.kpi1.paidUah > 0 || raw.kpi1.contractUah > 0) ? raw : null;
   return NextResponse.json({
     ok: true,
     storageMode: getStorageMode(),

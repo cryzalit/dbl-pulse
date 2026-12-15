@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
+import dns from "node:dns";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -16,6 +18,7 @@ import {
   CKAN_API_URL,
   COHORT,
   DATASETS,
+  formatFacilityDisplayName,
   getLocalPmdSet,
   normalizeEdrpou,
   parseUah,
@@ -38,6 +41,21 @@ import type {
   TrustStatus,
   UnderperformingPackageRow,
 } from "./types";
+
+// Захист від зависань IPv6 (Happy Eyeballs) при зверненні до data.gov.ua
+try {
+  dns.setDefaultResultOrder("ipv4first");
+  if (typeof net.setDefaultAutoSelectFamily === "function") {
+    net.setDefaultAutoSelectFamily(false);
+  }
+} catch {
+  // Ігноруємо на середовищах без підтримки прапорця
+}
+
+export interface EntityInfo {
+  edrpou: string;
+  name: string;
+}
 
 interface ContractsAgg {
   passport: DatasetPassport;
@@ -76,7 +94,7 @@ interface CkanResourceRaw {
   created?: string;
 }
 
-function parseCsvLine(line: string, sep: string): string[] {
+export function parseCsvLine(line: string, sep: string): string[] {
   const out: string[] = [];
   let cur = "";
   let inQuotes = false;
@@ -100,36 +118,135 @@ function parseCsvLine(line: string, sep: string): string[] {
   return out;
 }
 
-async function fetchLatestCkanResource(datasetId: string): Promise<CkanResourceRaw> {
-  const res = await fetch(`${CKAN_API_URL}?id=${datasetId}`, {
-    headers: { "User-Agent": "DBL-Pulse-Analytics/3.0" },
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`Портал data.gov.ua повернув помилку HTTP ${res.status}`);
-  const payload = (await res.json()) as { result?: { resources?: CkanResourceRaw[] } };
-  const skip = ["структура", "опис", "паспорт", "словник", "schema"];
-
-  const candidates: Array<{ year: number; mod: string; raw: CkanResourceRaw }> = [];
-  for (const r of payload?.result?.resources || []) {
-    const nm = String(r.name || "").toLowerCase();
-    const url = String(r.url || "").toLowerCase();
-    const fmt = String(r.format || "").toLowerCase();
-    if (skip.some((w) => nm.includes(w))) continue;
-    if (!["csv", "zip"].includes(fmt) && !url.endsWith(".csv") && !url.endsWith(".zip")) continue;
-    const years = (`${nm} ${url}`.match(/202[4-9]/g) || []).map(Number);
-    const maxY = years.length ? Math.max(...years) : 0;
-    const mod = String(r.last_modified || r.created || "");
-    candidates.push({ year: maxY, mod, raw: r });
+async function fetchWithRetry(url: string, retries = 3): Promise<Response> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "DBL-Pulse-Analytics/3.1" },
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} при зверненні до ${url}`);
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, attempt * 1500));
+      }
+    }
   }
-  if (!candidates.length) throw new Error(`Не знайдено файлів даних CSV/ZIP у наборі ${datasetId}`);
-  candidates.sort((a, b) => (b.year !== a.year ? b.year - a.year : b.mod.localeCompare(a.mod)));
-  return candidates[0].raw;
+  throw new Error(
+    `Не вдалося отримати дані з data.gov.ua після ${retries} спроб: ${
+      lastErr instanceof Error ? lastErr.message : String(lastErr)
+    }`
+  );
 }
 
-async function downloadToTmpWithSha256(url: string): Promise<{ tmpPath: string; sha256: string; isZip: boolean }> {
-  const tmpPath = path.join(os.tmpdir(), `dbl_nhsu_${Date.now()}_${Math.random().toString(36).slice(2)}.dat`);
-  const res = await fetch(url, { headers: { "User-Agent": "DBL-Pulse-Analytics/3.0" } });
-  if (!res.ok || !res.body) throw new Error(`Не вдалося завантажити файл НСЗУ: HTTP ${res.status}`);
+async function fetchCkanResources(datasetId: string): Promise<CkanResourceRaw[]> {
+  const res = await fetchWithRetry(`${CKAN_API_URL}?id=${datasetId}`);
+  const payload = (await res.json()) as { result?: { resources?: CkanResourceRaw[] } };
+  return payload?.result?.resources || [];
+}
+
+function isDataCsvOrZip(r: CkanResourceRaw): boolean {
+  const nm = String(r.name || "").toLowerCase();
+  const url = String(r.url || "").toLowerCase();
+  const fmt = String(r.format || "").toLowerCase();
+  const skip = ["структура", "опис", "паспорт", "словник", "schema"];
+  if (skip.some((w) => nm.includes(w))) return false;
+  return (
+    fmt.includes("csv") ||
+    fmt.includes("zip") ||
+    url.endsWith(".csv") ||
+    url.endsWith(".zip")
+  );
+}
+
+function extractYearAndQuarter(r: CkanResourceRaw): { year: number; quarter: number; mod: string } {
+  const text = `${r.name || ""} ${r.url || ""}`.toLowerCase();
+  const years = (text.match(/20[12]\d/g) || []).map(Number);
+  const year = years.length ? Math.max(...years) : 0;
+  const qMatch = text.match(/([1-4])\s*qrt|qrt\s*([1-4])/);
+  const quarter = qMatch ? Number(qMatch[1] || qMatch[2]) : 0;
+  const mod = String(r.last_modified || r.created || "");
+  return { year, quarter, mod };
+}
+
+function pickContractsResources(resources: CkanResourceRaw[]): {
+  contractsInfo: CkanResourceRaw;
+  packageGroups: CkanResourceRaw | null;
+} {
+  const dataFiles = resources.filter(isDataCsvOrZip);
+  const packageGroups =
+    dataFiles.find((r) => `${r.name} ${r.url}`.toLowerCase().includes("package_groups")) || null;
+
+  const contractsCandidates = dataFiles.filter((r) => {
+    const s = `${r.name} ${r.url}`.toLowerCase();
+    return !s.includes("package_groups") && !s.includes("address");
+  });
+
+  const explicitInfo = contractsCandidates.find((r) =>
+    `${r.name} ${r.url}`.toLowerCase().includes("contracts_info")
+  );
+  if (explicitInfo) {
+    return { contractsInfo: explicitInfo, packageGroups };
+  }
+  if (!contractsCandidates.length) {
+    throw new Error("У наборі договорів data.gov.ua не знайдено таблиці pmg_contracts_info.csv");
+  }
+  contractsCandidates.sort((a, b) => {
+    const ma = extractYearAndQuarter(a);
+    const mb = extractYearAndQuarter(b);
+    return mb.year !== ma.year ? mb.year - ma.year : mb.mod.localeCompare(ma.mod);
+  });
+  return { contractsInfo: contractsCandidates[0], packageGroups };
+}
+
+function pickPaymentsResource(resources: CkanResourceRaw[]): CkanResourceRaw {
+  const dataFiles = resources.filter(isDataCsvOrZip);
+  if (!dataFiles.length) {
+    throw new Error("У наборі оплат НСЗУ на data.gov.ua не знайдено CSV/ZIP файлів");
+  }
+  const scored = dataFiles.map((raw) => {
+    const s = `${raw.name} ${raw.url}`.toLowerCase();
+    const isPmg = s.includes("_pmg_") ? 1 : 0;
+    const { year, quarter, mod } = extractYearAndQuarter(raw);
+    return { raw, isPmg, year, quarter, mod };
+  });
+  scored.sort((a, b) => {
+    if (b.isPmg !== a.isPmg) return b.isPmg - a.isPmg;
+    if (b.year !== a.year) return b.year - a.year;
+    if (b.quarter !== a.quarter) return b.quarter - a.quarter;
+    return b.mod.localeCompare(a.mod);
+  });
+  return scored[0].raw;
+}
+
+function pickReferralsResource(resources: CkanResourceRaw[]): CkanResourceRaw {
+  const dataFiles = resources.filter(isDataCsvOrZip);
+  if (!dataFiles.length) {
+    throw new Error("У наборі е-направлень на data.gov.ua не знайдено CSV/ZIP файлів");
+  }
+  const scored = dataFiles.map((raw) => ({ raw, ...extractYearAndQuarter(raw) }));
+  scored.sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    if (b.quarter !== a.quarter) return b.quarter - a.quarter;
+    return b.mod.localeCompare(a.mod);
+  });
+  return scored[0].raw;
+}
+
+async function downloadToTmpWithSha256(
+  url: string
+): Promise<{ tmpPath: string; sha256: string; isZip: boolean }> {
+  const tmpPath = path.join(
+    os.tmpdir(),
+    `dbl_nhsu_${Date.now()}_${Math.random().toString(36).slice(2)}.dat`
+  );
+  const res = await fetchWithRetry(url);
+  if (!res.body) throw new Error("Порожня відповідь сервера data.gov.ua при завантаженні файлу");
 
   const hash = crypto.createHash("sha256");
   const nodeRead = Readable.fromWeb(res.body as unknown as WebReadableStream);
@@ -211,7 +328,8 @@ function createAutoEncodingTransform(): Transform {
 
 async function streamCsvLinesFromStream(
   rawStream: NodeJS.ReadableStream,
-  onRow: (cols: string[], headers: string[]) => void
+  onRow: (cols: string[], headers: string[]) => void,
+  rawLineFilter?: (line: string) => boolean
 ): Promise<number> {
   const decoderTransform = createAutoEncodingTransform();
   rawStream.pipe(decoderTransform);
@@ -226,11 +344,12 @@ async function streamCsvLinesFromStream(
     const line = rawLine.replace(/^\uFEFF/, "").trim();
     if (!line) continue;
     if (!headers) {
-      sep = (line.match(/;/g) || []).length >= (line.match(/,/g) || []).length ? ";" : ",";
+      sep = (line.match(/;/g) || []).length > (line.match(/,/g) || []).length ? ";" : ",";
       headers = parseCsvLine(line, sep);
       continue;
     }
     scanned++;
+    if (rawLineFilter && !rawLineFilter(line)) continue;
     onRow(parseCsvLine(line, sep), headers);
   }
   return scanned;
@@ -239,10 +358,11 @@ async function streamCsvLinesFromStream(
 async function processFileEntries(
   tmpPath: string,
   isZip: boolean,
-  onRow: (cols: string[], headers: string[]) => void
+  onRow: (cols: string[], headers: string[]) => void,
+  rawLineFilter?: (line: string) => boolean
 ): Promise<number> {
   if (!isZip) {
-    return streamCsvLinesFromStream(fs.createReadStream(tmpPath), onRow);
+    return streamCsvLinesFromStream(fs.createReadStream(tmpPath), onRow, rawLineFilter);
   }
 
   return new Promise<number>((resolve, reject) => {
@@ -258,7 +378,7 @@ async function processFileEntries(
         }
         zipfile.openReadStream(entry, (sErr, readStream) => {
           if (sErr || !readStream) return reject(sErr || new Error("Помилка читання CSV із ZIP"));
-          streamCsvLinesFromStream(readStream, onRow)
+          streamCsvLinesFromStream(readStream, onRow, rawLineFilter)
             .then((cnt) => {
               totalScanned += cnt;
               zipfile.readEntry();
@@ -272,37 +392,142 @@ async function processFileEntries(
   });
 }
 
+async function fetchPackageGroupsDictionary(
+  packageGroupsRes: CkanResourceRaw | null
+): Promise<Record<string, string>> {
+  let target = packageGroupsRes;
+  if (!target) {
+    const resources = await fetchCkanResources(DATASETS.contracts);
+    target = pickContractsResources(resources).packageGroups;
+  }
+  if (!target) return {};
+
+  const { tmpPath, isZip } = await downloadToTmpWithSha256(target.url);
+  const pkgMap: Record<string, string> = {};
+  let idxId = -2;
+  let idxName = -2;
+
+  try {
+    await processFileEntries(tmpPath, isZip, (cols, headers) => {
+      if (idxId === -2) {
+        idxId = pickColumnIndex(headers, "packageId");
+        idxName = pickColumnIndex(headers, "packageName");
+      }
+      if (idxId === -1 || idxName === -1) return;
+      const id = String(cols[idxId] || "")
+        .trim()
+        .replace(/\.0$/, "");
+      const nm = String(cols[idxName] || "").trim();
+      if (!id || !nm) return;
+      pkgMap[id] = nm.startsWith(`${id}.`) ? nm : `${id}. ${nm}`;
+    });
+    if (Object.keys(pkgMap).length > 0) {
+      await writeJsonState("staging/package_groups.json", pkgMap);
+    }
+    return pkgMap;
+  } finally {
+    await fsp.unlink(tmpPath).catch(() => {});
+  }
+}
+
+async function getOrLoadPackageGroups(): Promise<Record<string, string>> {
+  const cached = await readJsonState<Record<string, string>>("staging/package_groups.json");
+  if (cached && Object.keys(cached).length > 0) return cached;
+  return fetchPackageGroupsDictionary(null);
+}
+
+function resolvePackageLabel(
+  pkgIdVal: string | undefined,
+  pkgTextVal: string | undefined,
+  pkgMap: Record<string, string>
+): string {
+  const cleanId = String(pkgIdVal || "")
+    .trim()
+    .replace(/\.0$/, "");
+  const cleanTxt = String(pkgTextVal || "").trim();
+
+  if (cleanId && pkgMap[cleanId]) return pkgMap[cleanId];
+  if (cleanTxt && /^\d+$/.test(cleanTxt) && pkgMap[cleanTxt]) return pkgMap[cleanTxt];
+  if (cleanId && cleanTxt && cleanTxt !== cleanId) {
+    return cleanTxt.startsWith(`${cleanId}.`) ? cleanTxt : `${cleanId}. ${cleanTxt}`;
+  }
+  if (cleanTxt) return cleanTxt;
+  if (cleanId) return `Пакет №${cleanId}`;
+  return "Інший пакет";
+}
+
 export async function syncContractsStep(): Promise<ContractsAgg> {
-  const meta = await fetchLatestCkanResource(DATASETS.contracts);
-  const { tmpPath, sha256, isZip } = await downloadToTmpWithSha256(meta.url);
+  const resources = await fetchCkanResources(DATASETS.contracts);
+  const { contractsInfo, packageGroups } = pickContractsResources(resources);
+  const pkgMap = await fetchPackageGroupsDictionary(packageGroups);
+
+  const { tmpPath, sha256, isZip } = await downloadToTmpWithSha256(contractsInfo.url);
   const byHospPkg: Record<string, Record<string, number>> = {};
+  const entityDirectory: Record<string, EntityInfo> = {};
+
   let matchedRows = 0;
-  let idxE = -2, idxPkg = -2, idxAmt = -2;
+  let idxEntityId = -2;
+  let idxE = -2;
+  let idxName = -2;
+  let idxPkgId = -2;
+  let idxPkgTxt = -2;
+  let idxAmt = -2;
 
   try {
     const scannedRows = await processFileEntries(tmpPath, isZip, (cols, headers) => {
       if (idxE === -2) {
+        idxEntityId = pickColumnIndex(headers, "entityId");
         idxE = pickColumnIndex(headers, "edrpou");
-        idxPkg = pickColumnIndex(headers, "package");
+        idxName = pickColumnIndex(headers, "entityName");
+        idxPkgId = pickColumnIndex(headers, "packageId");
+        idxPkgTxt = pickColumnIndex(headers, "package");
         idxAmt = pickColumnIndex(headers, "contract");
       }
       if (idxE === -1 || idxAmt === -1) return;
+
       const code = normalizeEdrpou(cols[idxE]);
+      if (idxEntityId !== -1) {
+        const uuid = String(cols[idxEntityId] || "")
+          .trim()
+          .toLowerCase();
+        if (uuid && code && !entityDirectory[uuid]) {
+          const rawNm = idxName !== -1 ? cols[idxName] : "";
+          entityDirectory[uuid] = {
+            edrpou: code,
+            name: formatFacilityDisplayName(rawNm, code),
+          };
+        }
+      }
+
       if (!COHORT[code]) return;
       matchedRows++;
-      const pkg = (idxPkg !== -1 ? cols[idxPkg] : "Інший пакет")?.trim() || "Інший пакет";
+      const pkg = resolvePackageLabel(
+        idxPkgId !== -1 ? cols[idxPkgId] : undefined,
+        idxPkgTxt !== -1 ? cols[idxPkgTxt] : undefined,
+        pkgMap
+      );
       const amt = parseUah(cols[idxAmt]);
       byHospPkg[code] ??= {};
       byHospPkg[code][pkg] = (byHospPkg[code][pkg] || 0) + amt;
     });
 
+    if (matchedRows === 0) {
+      throw new Error(
+        `У файлі договорів «${contractsInfo.name}» не знайдено жодного запису по 6 лікарнях когорти.`
+      );
+    }
+
+    if (Object.keys(entityDirectory).length > 0) {
+      await writeJsonState("staging/entities.json", entityDirectory);
+    }
+
     const agg: ContractsAgg = {
       passport: {
         datasetKey: "contracts",
         titleUk: "Укладені договори ПМГ",
-        resourceId: String(meta.id || ""),
-        resourceName: String(meta.name || "Договори ПМГ"),
-        lastModified: String(meta.last_modified || meta.created || ""),
+        resourceId: String(contractsInfo.id || ""),
+        resourceName: String(contractsInfo.name || "Договори ПМГ"),
+        lastModified: String(contractsInfo.last_modified || contractsInfo.created || ""),
         sha256,
         scannedRows,
         matchedRows,
@@ -317,31 +542,63 @@ export async function syncContractsStep(): Promise<ContractsAgg> {
 }
 
 export async function syncPaymentsStep(): Promise<PaymentsAgg> {
-  const meta = await fetchLatestCkanResource(DATASETS.payments);
+  const resources = await fetchCkanResources(DATASETS.payments);
+  const meta = pickPaymentsResource(resources);
+  const pkgMap = await getOrLoadPackageGroups();
   const { tmpPath, sha256, isZip } = await downloadToTmpWithSha256(meta.url);
+
   const byHospPkg: Record<string, Record<string, number>> = {};
   const byHospPeriod: Record<string, Record<string, number>> = {};
   const grossByHosp: Record<string, number> = {};
   const deductionsByHosp: Record<string, number> = {};
   const periodsSet = new Set<string>();
+
   let matchedRows = 0;
-  let idxE = -2, idxPkg = -2, idxAmt = -2, idxPer = -2;
+  let idxE = -2;
+  let idxPkgId = -2;
+  let idxPkgTxt = -2;
+  let idxAmt = -2;
+  let idxPerYear = -2;
+  let idxPerMonth = -2;
+  let idxPer = -2;
 
   try {
     const scannedRows = await processFileEntries(tmpPath, isZip, (cols, headers) => {
       if (idxE === -2) {
         idxE = pickColumnIndex(headers, "edrpou");
-        idxPkg = pickColumnIndex(headers, "package");
+        idxPkgId = pickColumnIndex(headers, "packageId");
+        idxPkgTxt = pickColumnIndex(headers, "package");
         idxAmt = pickColumnIndex(headers, "paid");
+        idxPerYear = pickColumnIndex(headers, "periodYear");
+        idxPerMonth = pickColumnIndex(headers, "periodMonth");
         idxPer = pickColumnIndex(headers, "period");
       }
       if (idxE === -1 || idxAmt === -1) return;
+
       const code = normalizeEdrpou(cols[idxE]);
       if (!COHORT[code]) return;
       matchedRows++;
-      const pkg = (idxPkg !== -1 ? cols[idxPkg] : "Інший пакет")?.trim() || "Інший пакет";
+
+      const pkg = resolvePackageLabel(
+        idxPkgId !== -1 ? cols[idxPkgId] : undefined,
+        idxPkgTxt !== -1 ? cols[idxPkgTxt] : undefined,
+        pkgMap
+      );
       const amt = parseUah(cols[idxAmt]);
-      const per = (idxPer !== -1 ? cols[idxPer] : "")?.trim() || "";
+
+      let per = "";
+      if (idxPerYear !== -1 && idxPerMonth !== -1) {
+        const y = String(cols[idxPerYear] || "").trim();
+        const m = String(cols[idxPerMonth] || "").trim();
+        if (/^20\d{2}$/.test(y) && /^\d{1,2}$/.test(m)) {
+          per = `${y}-${m.padStart(2, "0")}`;
+        }
+      }
+      if (!per && idxPer !== -1) {
+        const rawPer = String(cols[idxPer] || "").trim();
+        const ym = rawPer.match(/(20\d{2})[-/.](0?[1-9]|1[0-2])/);
+        per = ym ? `${ym[1]}-${ym[2].padStart(2, "0")}` : rawPer;
+      }
 
       byHospPkg[code] ??= {};
       byHospPkg[code][pkg] = (byHospPkg[code][pkg] || 0) + amt;
@@ -354,6 +611,12 @@ export async function syncPaymentsStep(): Promise<PaymentsAgg> {
       if (amt >= 0) grossByHosp[code] = (grossByHosp[code] || 0) + amt;
       else deductionsByHosp[code] = (deductionsByHosp[code] || 0) + amt;
     });
+
+    if (matchedRows === 0) {
+      throw new Error(
+        `У файлі оплат «${meta.name}» не знайдено жодного запису по 6 лікарнях когорти.`
+      );
+    }
 
     const sortedPeriods = Array.from(periodsSet).sort();
     const agg: PaymentsAgg = {
@@ -382,9 +645,25 @@ export async function syncPaymentsStep(): Promise<PaymentsAgg> {
 }
 
 export async function syncReferralsStep(): Promise<ReferralsAgg> {
-  const meta = await fetchLatestCkanResource(DATASETS.referrals);
+  let entityDirectory = await readJsonState<Record<string, EntityInfo>>("staging/entities.json");
+  if (!entityDirectory || Object.keys(entityDirectory).length === 0) {
+    await syncContractsStep();
+    entityDirectory =
+      (await readJsonState<Record<string, EntityInfo>>("staging/entities.json")) || {};
+  }
+
+  const resources = await fetchCkanResources(DATASETS.referrals);
+  const meta = pickReferralsResource(resources);
   const { tmpPath, sha256, isZip } = await downloadToTmpWithSha256(meta.url);
   const localPmd = getLocalPmdSet();
+
+  // Швидкі токени (UUID + ЄДРПОУ) місцевої ПМД та ДБЛ для потокової фільтрації мільйонів рядків
+  const senderFastTokens: string[] = Array.from(localPmd);
+  for (const [uuid, info] of Object.entries(entityDirectory)) {
+    if (localPmd.has(info.edrpou)) {
+      senderFastTokens.push(uuid);
+    }
+  }
 
   let totalLocal = 0;
   let retainedInDolyna = 0;
@@ -396,45 +675,84 @@ export async function syncReferralsStep(): Promise<ReferralsAgg> {
   const byExecutor: Record<string, { name: string; count: number }> = {};
   const leakedByService: Record<string, number> = {};
   let matchedRows = 0;
-  let idxS = -2, idxX = -2, idxCnt = -2, idxName = -2, idxSvc = -2;
+  let idxS = -2;
+  let idxX = -2;
+  let idxCnt = -2;
+  let idxName = -2;
+  let idxSvc = -2;
+  let idxSvcCat = -2;
+
+  const fastFilter = (line: string): boolean => {
+    const low = line.toLowerCase();
+    for (let i = 0; i < senderFastTokens.length; i++) {
+      if (low.includes(senderFastTokens[i])) return true;
+    }
+    return false;
+  };
 
   try {
-    const scannedRows = await processFileEntries(tmpPath, isZip, (cols, headers) => {
-      if (idxS === -2) {
-        idxS = pickColumnIndex(headers, "sender");
-        idxX = pickColumnIndex(headers, "executor");
-        idxCnt = pickColumnIndex(headers, "refCnt");
-        idxName = pickColumnIndex(headers, "execName");
-        idxSvc = pickColumnIndex(headers, "svc");
-      }
-      if (idxS === -1 && idxX === -1) return;
-      const sender = idxS !== -1 ? normalizeEdrpou(cols[idxS]) : "";
-      if (!localPmd.has(sender)) return;
+    const scannedRows = await processFileEntries(
+      tmpPath,
+      isZip,
+      (cols, headers) => {
+        if (idxS === -2) {
+          idxS = pickColumnIndex(headers, "sender");
+          idxX = pickColumnIndex(headers, "executor");
+          idxCnt = pickColumnIndex(headers, "refCnt");
+          idxName = pickColumnIndex(headers, "execName");
+          idxSvc = pickColumnIndex(headers, "svc");
+          idxSvcCat = pickColumnIndex(headers, "svcCategory");
+        }
+        if (idxS === -1 || idxX === -1) return;
 
-      matchedRows++;
-      const exec = idxX !== -1 ? normalizeEdrpou(cols[idxX]) : "";
-      const cnt = idxCnt !== -1 ? Math.max(0, parseUah(cols[idxCnt])) : 1;
-      const ename = idxName !== -1 ? (cols[idxName] || "").trim() : "";
-      const svc = idxSvc !== -1 ? (cols[idxSvc] || "Інші послуги").trim() : "Усі послуги";
+        const rawSender = String(cols[idxS] || "")
+          .trim()
+          .toLowerCase();
+        if (!rawSender) return;
+        const sender = entityDirectory?.[rawSender]?.edrpou || normalizeEdrpou(rawSender);
+        if (!localPmd.has(sender)) return;
 
-      totalLocal += cnt;
-      if (sender === BASELINE_EDRPOU) {
-        internalSelfTotal += cnt;
-        if (exec === BASELINE_EDRPOU) internalSelfKept += cnt;
-      } else {
-        pmdExternalTotal += cnt;
-        if (exec === BASELINE_EDRPOU) pmdExternalToDolyna += cnt;
-      }
+        const cnt = idxCnt !== -1 ? Math.max(0, Math.round(parseUah(cols[idxCnt]))) : 1;
+        const rawExec = String(cols[idxX] || "")
+          .trim()
+          .toLowerCase();
 
-      if (exec === BASELINE_EDRPOU) {
-        retainedInDolyna += cnt;
-      } else if (exec) {
-        if (exec === "33578224") kalushIntercept += cnt;
-        byExecutor[exec] ??= { name: COHORT[exec]?.name || ename || exec, count: 0 };
-        byExecutor[exec].count += cnt;
-        leakedByService[svc] = (leakedByService[svc] || 0) + cnt;
-      }
-    });
+        // Враховуємо лише фактично погашені направлення (де є виконавець і count_is_completed > 0)
+        if (cnt <= 0 || !rawExec) return;
+
+        matchedRows++;
+        const execInfo = entityDirectory?.[rawExec];
+        const exec = execInfo?.edrpou || normalizeEdrpou(rawExec);
+        const rawEname = idxName !== -1 ? (cols[idxName] || "").trim() : "";
+        const displayExecName =
+          COHORT[exec]?.name ||
+          execInfo?.name ||
+          formatFacilityDisplayName(rawEname, exec);
+
+        const svcMain = idxSvc !== -1 ? (cols[idxSvc] || "").trim() : "";
+        const svcCat = idxSvcCat !== -1 ? (cols[idxSvcCat] || "").trim() : "";
+        const svc = svcMain || svcCat || "Інші послуги";
+
+        totalLocal += cnt;
+        if (sender === BASELINE_EDRPOU) {
+          internalSelfTotal += cnt;
+          if (exec === BASELINE_EDRPOU) internalSelfKept += cnt;
+        } else {
+          pmdExternalTotal += cnt;
+          if (exec === BASELINE_EDRPOU) pmdExternalToDolyna += cnt;
+        }
+
+        if (exec === BASELINE_EDRPOU) {
+          retainedInDolyna += cnt;
+        } else if (exec) {
+          if (exec === "33578224") kalushIntercept += cnt;
+          byExecutor[exec] ??= { name: displayExecName, count: 0 };
+          byExecutor[exec].count += cnt;
+          leakedByService[svc] = (leakedByService[svc] || 0) + cnt;
+        }
+      },
+      fastFilter
+    );
 
     const agg: ReferralsAgg = {
       passport: {
@@ -477,6 +795,18 @@ function extractCalendarNormPct(periodStr: string): number | null {
   return Math.round((Number(m[1]) / 12) * 1000) / 10;
 }
 
+function clipText(text: string, maxLen: number): string {
+  const clean = String(text || "").trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const base = lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  const withEllipsis = `${base.replace(/[«",;:\s]+$/, "")}…`;
+  return withEllipsis.includes("«") && !withEllipsis.includes("»")
+    ? `${withEllipsis}»`
+    : withEllipsis;
+}
+
 function validateSummaryNumbers(text: string, payload: unknown): boolean {
   const raw = JSON.stringify(payload);
   const allowed = new Set<number>();
@@ -489,7 +819,9 @@ function validateSummaryNumbers(text: string, payload: unknown): boolean {
       allowed.add(Math.round(v / 1_000_000));
     }
   }
-  const ignore = new Set([2025, 2026, 2027, 15, 30, 100, 1993457, 33578224, 25596594, 1993575, 1993546, 1993428, 42326482]);
+  const ignore = new Set([
+    2025, 2026, 2027, 15, 30, 100, 1993457, 33578224, 25596594, 1993575, 1993546, 1993428, 42326482,
+  ]);
   const clean = text.replace(/(\d)\s+(\d{3})/g, "$1$2").replace(/(\d)\s+(\d{3})/g, "$1$2");
   for (const tok of clean.match(/\b\d{3,}([.,]\d+)?\b/g) || []) {
     const iv = Math.round(Number(tok.replace(",", ".")));
@@ -498,7 +830,10 @@ function validateSummaryNumbers(text: string, payload: unknown): boolean {
   return true;
 }
 
-async function generateGeminiBulletsRest(apiKey: string, pulsePayload: unknown): Promise<string[] | null> {
+async function generateGeminiBulletsRest(
+  apiKey: string,
+  pulsePayload: unknown
+): Promise<string[] | null> {
   const model = process.env.GEMINI_MODEL || "gemini-2.5-pro";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const prompt =
@@ -530,16 +865,15 @@ async function generateGeminiBulletsRest(apiKey: string, pulsePayload: unknown):
 }
 
 export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
-  const contracts = await readJsonState<ContractsAgg>("staging/contracts.json");
-  const payments = await readJsonState<PaymentsAgg>("staging/payments.json");
+  let contracts = await readJsonState<ContractsAgg>("staging/contracts.json");
+  let payments = await readJsonState<PaymentsAgg>("staging/payments.json");
   const referrals = await readJsonState<ReferralsAgg>("staging/referrals.json");
   const anchor = await readJsonState<AnchorControl>("inputs/anchor_control.json");
   const ctImport = await readJsonState<CtImportPayload>("inputs/powerbi_ct.json");
   const prevPulse = await readJsonState<ExecutivePulseReport>("reports/latest_pulse.json");
 
-  if (!contracts || !payments) {
-    throw new Error("Спочатку натисніть «Оновити з data.gov.ua» для завантаження договорів та оплат НСЗУ.");
-  }
+  if (!contracts) contracts = await syncContractsStep();
+  if (!payments) payments = await syncPaymentsStep();
 
   const allPackages = new Set<string>();
   for (const code of Object.keys(COHORT)) {
@@ -547,10 +881,59 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     Object.keys(payments.byHospPkg[code] || {}).forEach((p) => allPackages.add(p));
   }
 
-  const dolynaPaid = Object.values(payments.byHospPkg[BASELINE_EDRPOU] || {}).reduce((a, b) => a + b, 0);
-  const dolynaContract = Object.values(contracts.byHospPkg[BASELINE_EDRPOU] || {}).reduce((a, b) => a + b, 0);
-  const expectedCalendarExecPct = extractCalendarNormPct(payments.latestPeriod);
+  const dolynaPaid = Object.values(payments.byHospPkg[BASELINE_EDRPOU] || {}).reduce(
+    (a, b) => a + b,
+    0
+  );
+  const dolynaContract = Object.values(contracts.byHospPkg[BASELINE_EDRPOU] || {}).reduce(
+    (a, b) => a + b,
+    0
+  );
 
+  if (dolynaPaid <= 0 && dolynaContract <= 0) {
+    throw new Error(
+      "Перевірка цілісності V0: після обробки реєстрів НСЗУ суми договорів та оплат по КНП «Долинська БЛ» дорівнюють 0. Звіт із нульовими даними заблоковано."
+    );
+  }
+
+  const sortedPeriods = Array.from(
+    new Set(
+      Object.keys(COHORT).flatMap((code) => Object.keys(payments.byHospPeriod[code] || {}))
+    )
+  ).sort();
+
+  let momCurPeriod: string | null = payments.latestPeriod !== "Н/Д" ? payments.latestPeriod : null;
+  let momPrevPeriod: string | null = payments.prevPeriod;
+  let trailingTrancheRatio = 1;
+
+  if (sortedPeriods.length >= 2) {
+    const lastP = sortedPeriods[sortedPeriods.length - 1];
+    const prevP = sortedPeriods[sortedPeriods.length - 2];
+    const cohortLastSum = Object.keys(COHORT).reduce(
+      (s, c) => s + (payments.byHospPeriod[c]?.[lastP] || 0),
+      0
+    );
+    const cohortPrevSum = Object.keys(COHORT).reduce(
+      (s, c) => s + (payments.byHospPeriod[c]?.[prevP] || 0),
+      0
+    );
+    if (cohortPrevSum > 0 && cohortLastSum < cohortPrevSum * 0.65) {
+      trailingTrancheRatio = Math.max(0.1, Math.min(1, cohortLastSum / cohortPrevSum));
+      if (sortedPeriods.length >= 3) {
+        momCurPeriod = sortedPeriods[sortedPeriods.length - 2];
+        momPrevPeriod = sortedPeriods[sortedPeriods.length - 3];
+      } else {
+        momCurPeriod = null;
+        momPrevPeriod = null;
+      }
+    }
+  }
+
+  const rawCalendarPct = extractCalendarNormPct(payments.latestPeriod);
+  const expectedCalendarExecPct =
+    rawCalendarPct !== null && trailingTrancheRatio < 0.99
+      ? Math.round((rawCalendarPct - ((1 - trailingTrancheRatio) * 100) / 12) * 10) / 10
+      : rawCalendarPct;
   const peerMomValues: number[] = [];
   let dolynaMomPct: number | null = null;
 
@@ -568,9 +951,9 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     const execPct = cUah > 0 ? Math.round((pUah / cUah) * 1000) / 10 : 0;
 
     let momPct: number | null = null;
-    if (payments.prevPeriod) {
-      const curM = payments.byHospPeriod[code]?.[payments.latestPeriod] || 0;
-      const prvM = payments.byHospPeriod[code]?.[payments.prevPeriod] || 0;
+    if (momCurPeriod && momPrevPeriod) {
+      const curM = payments.byHospPeriod[code]?.[momCurPeriod] || 0;
+      const prvM = payments.byHospPeriod[code]?.[momPrevPeriod] || 0;
       if (prvM > 0) {
         momPct = Math.round(((curM - prvM) / prvM) * 1000) / 10;
         if (code === BASELINE_EDRPOU) dolynaMomPct = momPct;
@@ -612,10 +995,15 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
 
   const peerExecMedian =
     Math.round(
-      median(ranking.filter((r) => r.edrpou !== BASELINE_EDRPOU && r.contractUah > 0).map((r) => r.execPct)) * 10
+      median(
+        ranking
+          .filter((r) => r.edrpou !== BASELINE_EDRPOU && r.contractUah > 0)
+          .map((r) => r.execPct)
+      ) * 10
     ) / 10;
   const peerMomMedian = peerMomValues.length ? Math.round(median(peerMomValues) * 10) / 10 : null;
-  const dolynaExecPct = dolynaContract > 0 ? Math.round((dolynaPaid / dolynaContract) * 1000) / 10 : 0;
+  const dolynaExecPct =
+    dolynaContract > 0 ? Math.round((dolynaPaid / dolynaContract) * 1000) / 10 : 0;
 
   // Шлюз V1: Еталонна звірка з бухгалтерією
   let anchorStatus: "PASS" | "WARN" | "EXTERNAL_ONLY" = "EXTERNAL_ONLY";
@@ -674,7 +1062,7 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
 
     if (!peerVals.length) continue;
 
-    if (dp <= 0 && dc <= 0 && peerVals.length >= 2) {
+    if (dp <= 0 && dc <= 0 && peerVals.length >= 2 && med > 0) {
       missing.push({
         package: pkg,
         peersCount: peerVals.length,
@@ -762,9 +1150,7 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     const cohortInterceptions: Record<string, number> = {};
     for (const code of Object.keys(COHORT)) {
       if (code === BASELINE_EDRPOU) continue;
-      if (referrals.byExecutor[code]) {
-        cohortInterceptions[code] = Math.round(referrals.byExecutor[code].count);
-      }
+      cohortInterceptions[code] = Math.round(referrals.byExecutor[code]?.count || 0);
     }
 
     kpi3 = {
@@ -817,27 +1203,38 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     ) / 100;
 
   const kpi1Status: KpiStatus =
-    dolynaExecPct - peerExecMedian < -8
+    dolynaPaid <= 0
+      ? "НЕМАЄ_ДАНИХ"
+      : dolynaExecPct - peerExecMedian < -8
       ? "РИЗИК"
       : dolynaExecPct - peerExecMedian < -4
       ? "УВАГА"
       : "НОРМА";
 
   const kpi2Status: KpiStatus =
-    dolRow.deductionPct > 3.0
+    dolynaPaid <= 0
+      ? "НЕМАЄ_ДАНИХ"
+      : dolRow.deductionPct > 3.0
       ? "РИЗИК"
       : dolRow.deductionPct > Math.max(1.0, peerDeductionMedian + 0.5)
       ? "УВАГА"
       : "НОРМА";
 
   const kpi5Status: KpiStatus =
-    top3Pct > 75 || laggingPackagesCount >= 4
+    allDolynaPackages.length === 0
+      ? "НЕМАЄ_ДАНИХ"
+      : top3Pct > 75 || laggingPackagesCount >= 4
       ? "РИЗИК"
       : top3Pct > 66 || laggingPackagesCount >= 2
       ? "УВАГА"
       : "НОРМА";
 
-  const kpi6Status: KpiStatus = under.length > 0 || missing.length > 0 ? "УВАГА" : "НОРМА";
+  const kpi6Status: KpiStatus =
+    allDolynaPackages.length === 0
+      ? "НЕМАЄ_ДАНИХ"
+      : under.length > 0 || missing.length > 0
+      ? "УВАГА"
+      : "НОРМА";
 
   const passports: DatasetPassport[] = [
     contracts.passport,
@@ -845,25 +1242,28 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     ...(referrals ? [referrals.passport] : []),
   ];
 
-  // Пріоритетні управлінські фокуси (чіткі картки дій для керівника)
   const priorities: ActionPriorityItem[] = [];
 
   if (under.length > 0) {
     const topGap = under[0];
     priorities.push({
       level: "high",
-      title: `Аудит кодування та потоку за пакетом «${topGap.package.slice(0, 62)}»`,
+      title: `Аудит кодування та потоку за пакетом «${clipText(topGap.package, 62)}»`,
       detail: `Відставання від медіани ТОП-5 становить ${fmtPct(Math.abs(topGap.gapPct))}. Потенціал вирівнювання лише за цим пакетом: +${fmtMln(topGap.reserveUah)}.`,
       targetSection: "packages",
     });
   }
 
-  if (kpi3.available && kpi3.kalushPct >= 8) {
+  if (kpi3.available && kpi3.total > kpi3.retained) {
+    const leakedCount = kpi3.total - kpi3.retained;
+    const topDest = kpi3.topDestinations[0];
     const topLeakSvc = kpi3.topServices[0]?.service || "консультативно-діагностичні послуги";
     priorities.push({
-      level: kpi3.retentionPct < 65 ? "high" : "medium",
-      title: `Повернення маршруту пацієнтів із ПМД громади (перетік у Калуську ЦРЛ — ${fmtPct(kpi3.kalushPct)})`,
-      detail: `Зовнішні заклади погасили ${(kpi3.total - kpi3.retained).toLocaleString("uk-UA")} направлень куща. Головний напрям відтоку: «${topLeakSvc.slice(0, 65)}».`,
+      level: kpi3.retentionPct < 70 ? "high" : "medium",
+      title: topDest
+        ? `Маршрутизація пацієнтів куща (лідер відтоку — ${clipText(topDest.facility, 48)})`
+        : "Контроль маршрутизації е-направлень громади",
+      detail: `Зовнішні заклади погасили ${leakedCount.toLocaleString("uk-UA")} направлень куща (конверсія зовнішньої ПМД у ДБЛ — ${fmtPct(kpi3.pmdExternalCapturePct ?? kpi3.retentionPct)}). Топ послуга відтоку: «${clipText(topLeakSvc, 58)}».`,
       targetSection: "migration",
     });
   }
@@ -877,24 +1277,29 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     });
   }
 
-  if (missing.length > 0 && priorities.length < 3) {
+  if (missing.length > 0 && priorities.length < 4) {
     const topMiss = missing[0];
     priorities.push({
       level: "medium",
-      title: `Оцінка запуску пакета «${topMiss.package.slice(0, 62)}» на наступний період`,
+      title: `Оцінка запуску пакета «${clipText(topMiss.package, 62)}» на наступний період`,
       detail: `Пакет уже працює у ${topMiss.peersCount} із 5 кластерних сусідів із медіанною виплатою ${fmtMln(topMiss.medianUah)}.`,
       targetSection: "packages",
     });
   }
 
   const delta: ExecutivePulseReport["delta"] =
-    prevPulse && prevPulse.kpi1 && prevPulse.latestPeriod !== payments.latestPeriod
+    prevPulse &&
+    !prevPulse.isDemo &&
+    prevPulse.kpi1 &&
+    prevPulse.kpi1.paidUah > 0 &&
+    prevPulse.latestPeriod !== payments.latestPeriod
       ? {
           hasPrevious: true,
           previousPeriod: prevPulse.latestPeriod,
           rankShift: Number(prevPulse.kpi1.rank || dolynaRank) - dolynaRank,
           paidDeltaUah: Math.round(dolynaPaid - Number(prevPulse.kpi1.paidUah || 0)),
-          execDeltaPp: Math.round((dolynaExecPct - Number(prevPulse.kpi1.execPct || 0)) * 10) / 10,
+          execDeltaPp:
+            Math.round((dolynaExecPct - Number(prevPulse.kpi1.execPct || 0)) * 10) / 10,
           retentionDeltaPp:
             kpi3.available && prevPulse.kpi3?.available
               ? Math.round((kpi3.retentionPct - prevPulse.kpi3.retentionPct) * 10) / 10
@@ -913,14 +1318,18 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
   ];
 
   if (kpi3.available) {
+    const pmdClause =
+      kpi3.pmdExternalCapturePct !== null
+        ? `, із зовнішньої первинки ЦПМД залучено ${fmtPct(kpi3.pmdExternalCapturePct)}`
+        : "";
     deterministicBullets.push(
-      `Маршрут пацієнта громади: у Долинській БЛ залишається ${fmtPct(kpi3.retentionPct)} погашених е-направлень куща (${kpi3.retained.toLocaleString("uk-UA")} із ${kpi3.total.toLocaleString("uk-UA")}), тоді як Калуська ЦРЛ перехоплює ${fmtPct(kpi3.kalushPct)} (${kpi3.kalushCount.toLocaleString("uk-UA")} направлень).`
+      `Маршрут пацієнта громади: у Долинській БЛ погашено ${fmtPct(kpi3.retentionPct)} е-направлень куща (${kpi3.retained.toLocaleString("uk-UA")} із ${kpi3.total.toLocaleString("uk-UA")}${pmdClause}); зовнішній відтік склав ${(kpi3.total - kpi3.retained).toLocaleString("uk-UA")} направлень.`
     );
   }
 
   if (reserveTop5 > 0 && under.length > 0) {
     deterministicBullets.push(
-      `Фінансовий резерв: підтягування відстаючих пакетів до медіанного рівня ТОП-5 кластерних лікарень дає розрахунковий потенціал +${fmtMln(reserveTop5)} (найбільший розрив — «${under[0].package.slice(0, 55)}»).`
+      `Фінансовий резерв: підтягування ТОП-5 відстаючих пакетів до медіанного рівня кластерних лікарень дає розрахунковий потенціал +${fmtMln(reserveTop5)} (найбільший розрив — «${clipText(under[0].package, 58)}»).`
     );
   }
 
@@ -989,8 +1398,8 @@ export async function finalizeExecutivePulse(): Promise<ExecutivePulseReport> {
     kpi6: {
       status: kpi6Status,
       reserveUah: reserveTop5,
-      missing: missing.slice(0, 10),
-      under: under.slice(0, 10),
+      missing: missing.slice(0, 15),
+      under: under.slice(0, 15),
     },
     cohortInsights,
   };

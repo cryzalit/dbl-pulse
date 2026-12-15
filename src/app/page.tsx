@@ -596,6 +596,16 @@ export default function ExecutiveDashboardPage() {
           </section>
         )}
 
+        {/* ІНДИКАТОР ПЕРВИННОГО ЗАВАНТАЖЕННЯ КЕШУ */}
+        {loadingInit && !pulse && !isSyncing && (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center max-w-xl mx-auto my-8 no-print">
+            <RefreshCw className="w-6 h-6 animate-spin text-brand-700 mx-auto mb-3" />
+            <div className="text-sm font-semibold text-slate-700">
+              Завантаження збереженого аналітичного зрізу...
+            </div>
+          </div>
+        )}
+
         {/* ПОЧАТКОВИЙ ПОРОЖНІЙ ЕКРАН (ПЕРШИЙ ЗАПУСК) */}
         {!loadingInit && !pulse && !isSyncing && (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 text-center max-w-2xl mx-auto my-8">
@@ -915,8 +925,16 @@ export default function ExecutiveDashboardPage() {
                 {pulse.kpi3.available && (
                   <div className="mt-3.5">
                     <div className="flex justify-between text-xs font-semibold mb-1 tabular-nums">
-                      <span className="text-emerald-800">Долина: {fmtPct(pulse.kpi3.retentionPct)}</span>
-                      <span className="text-amber-800">У Калуш: {fmtPct(pulse.kpi3.kalushPct)}</span>
+                      <span className="text-emerald-800">
+                        {pulse.kpi3.pmdExternalCapturePct !== null
+                          ? `Із ЦПМД у ДБЛ: ${fmtPct(pulse.kpi3.pmdExternalCapturePct)}`
+                          : `Долина: ${fmtPct(pulse.kpi3.retentionPct)}`}
+                      </span>
+                      <span className="text-amber-800">
+                        {pulse.kpi3.kalushPct >= 1
+                          ? `У Калуш: ${fmtPct(pulse.kpi3.kalushPct)}`
+                          : `Відтік: ${fmtPct(Math.max(0, 100 - pulse.kpi3.retentionPct))}`}
+                      </span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden flex">
                       <div className="h-full bg-emerald-600" style={{ width: `${pulse.kpi3.retentionPct}%` }} />

@@ -112,28 +112,129 @@ export const DATASETS = {
   referrals: "005286ef-ec37-4ed4-b262-9a7597f146e0",
 } as const;
 
-export const ALIASES: Record<string, string[]> = {
-  edrpou: ["єдрпоу надавача", "код єдрпоу надавача", "код єдрпоу закладу", "єдрпоу", "edrpou"],
-  package: ["номер та назва групи послуг", "група послуг", "пакет послуг", "назва групи послуг", "назва пакету", "service_package"],
-  paid: ["фактична сума оплати, грн", "сума оплати, грн", "фактична сума оплати", "сума оплати", "оплачено, грн", "до сплати", "paid_amount"],
-  contract: ["запланована вартість медичних послуг, грн", "сума договору, грн", "загальна сума договору, грн", "сума договору", "contract_amount"],
-  period: ["звітний період", "період оплати", "період", "рік та місяць", "місяць", "дата оплати", "period"],
-  sender: ["єдрпоу закладу, що створив направлення", "єдрпоу замовника", "код єдрпоу автора", "єдрпоу автора", "requester_edrpou"],
-  executor: ["єдрпоу закладу, що погасив направлення", "єдрпоу виконавця", "код єдрпоу виконавця", "executor_edrpou"],
-  execName: ["назва закладу, що погасив направлення", "назва виконавця", "надавач-виконавець", "виконавець", "executor_name"],
-  refCnt: ["кількість погашених направлень", "кількість виконаних направлень", "кількість направлень", "кількість"],
-  svc: ["група послуг", "категорія послуги", "клас послуги", "назва послуги", "послуга", "service_category"],
+export const ALIASES = {
+  entityId: ["legal_entity_id"],
+  entityName: ["legal_entity_name", "назва надавача", "назва закладу"],
+  edrpou: [
+    "legal_entity_edrpou",
+    "єдрпоу надавача",
+    "код єдрпоу надавача",
+    "код єдрпоу закладу",
+    "єдрпоу",
+    "edrpou",
+  ],
+  packageId: ["package_id", "номер пакету", "код пакету"],
+  packageName: ["package_name", "назва пакету", "назва групи послуг"],
+  package: [
+    "номер та назва групи послуг",
+    "група послуг",
+    "пакет послуг",
+    "назва групи послуг",
+    "назва пакету",
+    "service_package",
+    "package_name",
+  ],
+  paid: [
+    "pay_package",
+    "фактична сума оплати, грн",
+    "сума оплати, грн",
+    "фактична сума оплати",
+    "сума оплати",
+    "оплачено, грн",
+    "до сплати",
+    "paid_amount",
+  ],
+  contract: [
+    "package_contract_price",
+    "запланована вартість медичних послуг, грн",
+    "сума договору, грн",
+    "загальна сума договору, грн",
+    "сума договору",
+    "contract_amount",
+  ],
+  contractEnd: ["contract_end_date", "дата закінчення договору"],
+  periodYear: ["period_year", "рік звіту", "рік"],
+  periodMonth: ["period_month", "місяць звіту"],
+  period: [
+    "звітний період",
+    "період оплати",
+    "рік та місяць",
+    "period_created_at",
+    "дата оплати",
+    "pay_date",
+  ],
+  sender: [
+    "requester_legal_entity_id",
+    "requester_edrpou",
+    "єдрпоу закладу, що створив направлення",
+    "єдрпоу замовника",
+    "код єдрпоу автора",
+    "єдрпоу автора",
+  ],
+  executor: [
+    "used_by_legal_entity_identifier_value",
+    "used_by_legal_entity_id",
+    "executor_edrpou",
+    "єдрпоу закладу, що погасив направлення",
+    "єдрпоу виконавця",
+    "код єдрпоу виконавця",
+  ],
+  execName: [
+    "used_by_legal_entity_name",
+    "назва закладу, що погасив направлення",
+    "назва виконавця",
+    "надавач-виконавець",
+    "executor_name",
+  ],
+  refCnt: [
+    "count_is_completed",
+    "кількість погашених направлень",
+    "кількість виконаних направлень",
+  ],
+  refCreatedCnt: ["count_created_requests_all", "кількість створених направлень"],
+  svcCategory: ["service_request_category", "категорія послуги", "клас послуги"],
+  svc: [
+    "service_code_name",
+    "service_request_category",
+    "група послуг",
+    "категорія послуги",
+    "назва послуги",
+    "service_category",
+  ],
+} as const;
+
+const FORBIDDEN_COLUMN_NAMES: Partial<Record<keyof typeof ALIASES, string[]>> = {
+  paid: ["pay_all"],
+  contract: ["all_contract_price"],
+  refCnt: ["count_created_requests_all", "count_is_recalled", "count_is_entered_in_error"],
 };
 
 export function pickColumnIndex(headers: string[], key: keyof typeof ALIASES): number {
   const norm = headers.map((h) => h.trim().toLowerCase().replace(/^"|"$/g, ""));
+  const forbidden = new Set(FORBIDDEN_COLUMN_NAMES[key] || []);
   for (const cand of ALIASES[key]) {
     const exact = norm.indexOf(cand);
-    if (exact !== -1) return exact;
+    if (exact !== -1 && !forbidden.has(norm[exact])) return exact;
   }
   for (const cand of ALIASES[key]) {
-    const partial = norm.findIndex((h) => h.includes(cand));
+    const partial = norm.findIndex((h) => !forbidden.has(h) && h.includes(cand));
     if (partial !== -1) return partial;
   }
   return -1;
+}
+
+export function formatFacilityDisplayName(rawName: string, edrpou?: string): string {
+  if (edrpou && COHORT[edrpou]) return COHORT[edrpou].name;
+  const trimmed = String(rawName || "").trim();
+  if (!trimmed) return edrpou || "Невідомий заклад";
+  return trimmed
+    .replace(/\s+/g, " ")
+    .replace(/КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО/gi, "КНП")
+    .replace(/КОМУНАЛЬНЕ ПІДПРИЄМСТВО/gi, "КП")
+    .replace(/ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ/gi, "ТОВ")
+    .replace(/ПРИВАТНЕ ПІДПРИЄМСТВО/gi, "ПП")
+    .replace(/ІВАНО-ФРАНКІВСЬКОЇ ОБЛАСНОЇ РАДИ/gi, "ІФ ОР")
+    .replace(/ІВАНО-ФРАНКІВСЬКОЇ ОБЛАСТІ/gi, "ІФ обл.")
+    .replace(/"([^"]+)"/g, "«$1»")
+    .trim();
 }

@@ -1,0 +1,2256 @@
+{
+  "isDemo": false,
+  "generatedAt": "2026-12-15 22:07 UTC",
+  "latestPeriod": "2026-09",
+  "prevPeriod": "2026-08",
+  "expectedCalendarExecPct": 70.4,
+  "storageMode": "local",
+  "verification": {
+    "trustStatus": "РЕЄСТР_НСЗУ",
+    "anchorStatus": "EXTERNAL_ONLY",
+    "anchorMessage": "Використано прямий офіційний реєстр НСЗУ з порталу data.gov.ua. Для перехресної звірки з бухгалтерією додайте внутрішній Excel-акт.",
+    "cohortFoundInPayments": 6,
+    "cohortExpected": 6,
+    "passports": [
+      {
+        "datasetKey": "contracts",
+        "titleUk": "Укладені договори ПМГ",
+        "resourceId": "4de9eaa3-bf2b-48cc-bae7-ba4866187a6f",
+        "resourceName": "pmg_contracts_info.csv",
+        "lastModified": "2026-09-16T20:54:30.888701",
+        "sha256": "18a7edda4b34a603e9baf0b5829a579cb6271762e8dd93dbec3ad1045c2fef8a",
+        "scannedRows": 17432,
+        "matchedRows": 148
+      },
+      {
+        "datasetKey": "payments",
+        "titleUk": "Фактичні оплати НСЗУ",
+        "resourceId": "455986d6-89b0-4f66-90eb-b8e12967d055",
+        "resourceName": "payments_on_contracts_pmg_2026.csv",
+        "lastModified": "2026-11-04T14:28:57.639163",
+        "sha256": "54b557d298071385db57716a0e170a71cafc589c0e1595648e92126630c5e290",
+        "scannedRows": 144506,
+        "matchedRows": 1131
+      },
+      {
+        "datasetKey": "referrals",
+        "titleUk": "Електронні направлення ЕСОЗ",
+        "resourceId": "7e439621-75d8-455e-9b62-1fbedced82bc",
+        "resourceName": "created_service_request_details_4qrt_2026.zip",
+        "lastModified": "2026-11-04T14:15:19.180119",
+        "sha256": "a9906e26d6147e762307cff32268cf61f4056595768d8d45fb3d43f9ddff0350",
+        "scannedRows": 3257378,
+        "matchedRows": 2561
+      }
+    ]
+  },
+  "delta": {
+    "hasPrevious": false
+  },
+  "bullets": [
+    "Фінансова позиція: КНП «Долинська БЛ» посідає #5 місце серед 6 кластерних лікарень когорти — фактично отримано 120,72 млн грн, вибірка річного договору 71,0% при медіані ТОП-5 72,1% (співмірна Надвірнянська ЦРЛ — 123,77 млн грн, вибірка 72,9%).",
+    "Якість ведення ЕСОЗ: ретроспективні мінусові коригування НСЗУ становлять -25 082 грн (0,02% обороту проти медіани конкурентів 0,00%).",
+    "Маршрут пацієнта громади: у Долинській БЛ погашено 95,1% е-направлень куща (8 734 із 9 186, із зовнішньої первинки ЦПМД залучено 86,3%); зовнішній відтік склав 452 направлень.",
+    "Фінансовий резерв: підтягування ТОП-5 відстаючих пакетів до медіанного рівня кластерних лікарень дає розрахунковий потенціал +12,74 млн грн (найбільший розрив — «3. Хірургічні операції дорослим та дітям у стаціонарних…»)."
+  ],
+  "priorities": [
+    {
+      "level": "high",
+      "title": "Аудит кодування та потоку за пакетом «3. Хірургічні операції дорослим та дітям у стаціонарних умовах»",
+      "detail": "Відставання від медіани ТОП-5 становить 36,9%. Потенціал вирівнювання лише за цим пакетом: +6,18 млн грн.",
+      "targetSection": "packages"
+    },
+    {
+      "level": "medium",
+      "title": "Маршрутизація пацієнтів куща (лідер відтоку — КНП «ПРИКАРПАТСЬКИЙ КЛІНІЧНИЙ ОНКОЛОГІЧНИЙ…»)",
+      "detail": "Зовнішні заклади погасили 452 направлень куща (конверсія зовнішньої ПМД у ДБЛ — 86,3%). Топ послуга відтоку: «ПАП-тест; метод thin prep».",
+      "targetSection": "migration"
+    },
+    {
+      "level": "info",
+      "title": "Контроль ретроспективних перерахунків НСЗУ по ЕМЗ",
+      "detail": "Зняття попередніх періодів склали 25 082 грн (0,02% обороту проти медіани сусідів 0,00%).",
+      "targetSection": "ranking"
+    },
+    {
+      "level": "medium",
+      "title": "Оцінка запуску пакета «6. Медична допомога при гострому інфаркті міокарда» на наступний період",
+      "detail": "Пакет уже працює у 2 із 5 кластерних сусідів із медіанною виплатою 8,09 млн грн.",
+      "targetSection": "packages"
+    }
+  ],
+  "kpi1": {
+    "status": "НОРМА",
+    "rank": 5,
+    "cohortSize": 6,
+    "paidUah": 120722118,
+    "contractUah": 170036572,
+    "execPct": 71,
+    "peerExecMedianPct": 72.1,
+    "momPct": 1.4,
+    "peerMomMedianPct": -2.6,
+    "leaderPaidUah": 197974123,
+    "ranking": [
+      {
+        "rank": 1,
+        "edrpou": "25596594",
+        "hospital": "КНП «Коломийська ЦРЛ»",
+        "shortName": "Коломийська ЦРЛ",
+        "cluster": "Коломийський",
+        "role": "Лідер регіональних пакетів",
+        "packagesCount": 28,
+        "contractUah": 277717761,
+        "paidUah": 197974123,
+        "execPct": 71.3,
+        "momPct": -2.6,
+        "deductionsUah": 0,
+        "deductionPct": 0,
+        "deltaVsDolynaUah": 77252005,
+        "marketSharePct": 23.4
+      },
+      {
+        "rank": 2,
+        "edrpou": "33578224",
+        "hospital": "КНП «Калуська ЦРЛ»",
+        "shortName": "Калуська ЦРЛ",
+        "cluster": "Калуський",
+        "role": "Прямий сусід по кластеру",
+        "packagesCount": 24,
+        "contractUah": 252238089,
+        "paidUah": 181897757,
+        "execPct": 72.1,
+        "momPct": -10.4,
+        "deductionsUah": 0,
+        "deductionPct": 0,
+        "deltaVsDolynaUah": 61175639,
+        "marketSharePct": 21.5
+      },
+      {
+        "rank": 3,
+        "edrpou": "01993575",
+        "hospital": "КНП «Надвірнянська ЦРЛ»",
+        "shortName": "Надвірнянська ЦРЛ",
+        "cluster": "Надвірнянський",
+        "role": "Бенчмарк співмірного масштабу",
+        "packagesCount": 26,
+        "contractUah": 169817361,
+        "paidUah": 123769049,
+        "execPct": 72.9,
+        "momPct": 1.3,
+        "deductionsUah": -16765,
+        "deductionPct": 0.01,
+        "deltaVsDolynaUah": 3046930,
+        "marketSharePct": 14.7
+      },
+      {
+        "rank": 4,
+        "edrpou": "01993546",
+        "hospital": "КНП «Косівська ЦРЛ»",
+        "shortName": "Косівська ЦРЛ",
+        "cluster": "Косівський",
+        "role": "Автономний кластерний хаб",
+        "packagesCount": 21,
+        "contractUah": 172540009,
+        "paidUah": 121711550,
+        "execPct": 70.5,
+        "momPct": -10.3,
+        "deductionsUah": -300984,
+        "deductionPct": 0.25,
+        "deltaVsDolynaUah": 989432,
+        "marketSharePct": 14.4
+      },
+      {
+        "rank": 5,
+        "edrpou": "01993457",
+        "hospital": "КНП «Долинська БЛ»",
+        "shortName": "Долинська БЛ",
+        "cluster": "Калуський",
+        "role": "Наш заклад (кластерна)",
+        "packagesCount": 23,
+        "contractUah": 170036572,
+        "paidUah": 120722118,
+        "execPct": 71,
+        "momPct": 1.4,
+        "deductionsUah": -25082,
+        "deductionPct": 0.02,
+        "deltaVsDolynaUah": 0,
+        "marketSharePct": 14.3
+      },
+      {
+        "rank": 6,
+        "edrpou": "01993428",
+        "hospital": "КНП «Городенківська БЛІЛ»",
+        "shortName": "Городенківська БЛІЛ",
+        "cluster": "Коломийський",
+        "role": "Друга кластерна лікарня округу",
+        "packagesCount": 24,
+        "contractUah": 134932631,
+        "paidUah": 98579706,
+        "execPct": 73.1,
+        "momPct": -0.6,
+        "deductionsUah": 0,
+        "deductionPct": 0,
+        "deltaVsDolynaUah": -22142413,
+        "marketSharePct": 11.7
+      }
+    ]
+  },
+  "kpi2": {
+    "status": "НОРМА",
+    "grossPaidUah": 120747200,
+    "deductionsUah": -25082,
+    "deductionPct": 0.02,
+    "peerMedianDeductionPct": 0
+  },
+  "kpi3": {
+    "available": true,
+    "status": "НОРМА",
+    "total": 9186,
+    "retained": 8734,
+    "retentionPct": 95.1,
+    "pmdExternalCapturePct": 86.3,
+    "internalSelfRetentionPct": 97,
+    "kalushCount": 15,
+    "kalushPct": 0.2,
+    "otherLeakPct": 4.7,
+    "topDestinations": [
+      {
+        "edrpou": "13648033",
+        "facility": "КНП «ПРИКАРПАТСЬКИЙ КЛІНІЧНИЙ ОНКОЛОГІЧНИЙ ЦЕНТР ІФ ОР»",
+        "count": 92,
+        "sharePct": 1,
+        "isClusterCompetitor": false
+      },
+      {
+        "edrpou": "01993150",
+        "facility": "КНП «ОБЛАСНА КЛІНІЧНА ЛІКАРНЯ ІФ ОР»",
+        "count": 70,
+        "sharePct": 0.8,
+        "isClusterCompetitor": false
+      },
+      {
+        "edrpou": "20561315",
+        "facility": "КНП «ВИГОДСЬКА МІСЬКА БАГАТОПРОФІЛЬНА ЛІКАРНЯ » ВИГОДСЬКОЇ СЕЛИЩНОЇ РАДИ ІФ обл.",
+        "count": 54,
+        "sharePct": 0.6,
+        "isClusterCompetitor": false
+      },
+      {
+        "edrpou": "01993256",
+        "facility": "КНП «ІВАНО-ФРАНКІВСЬКА ОБЛАСНА ДИТЯЧА КЛІНІЧНА ЛІКАРНЯ ІФ ОР»",
+        "count": 50,
+        "sharePct": 0.5,
+        "isClusterCompetitor": false
+      },
+      {
+        "edrpou": "01993440",
+        "facility": "КНП « БОЛЕХІВСЬКА ЦЕНТРАЛЬНА МІСЬКА ЛІКАРНЯ» БОЛЕХІВСЬКОЇ МІСЬКОЇ РАДИ ІВАНО - ФРАНКІВСЬКОЇ ОБЛАСТІ",
+        "count": 24,
+        "sharePct": 0.3,
+        "isClusterCompetitor": false
+      },
+      {
+        "edrpou": "21992649",
+        "facility": "КНП «ОБЛАСНЕ ТЕРИТОРІАЛЬНЕ МЕДИЧНЕ ОБ'ЄДНАННЯ М. КРАМАТОРСЬК»",
+        "count": 15,
+        "sharePct": 0.2,
+        "isClusterCompetitor": false
+      },
+      {
+        "edrpou": "33578224",
+        "facility": "КНП «Калуська ЦРЛ»",
+        "count": 15,
+        "sharePct": 0.2,
+        "isClusterCompetitor": true
+      },
+      {
+        "edrpou": "01996792",
+        "facility": "КНП ЛЬВІВСЬКОЇ ОБЛАСНОЇ РАДИ «ЛЬВІВСЬКИЙ ОНКОЛОГІЧНИЙ РЕГІОНАЛЬНИЙ ЛІКУВАЛЬНО-ДІАГНОСТИЧНИЙ ЦЕНТР»",
+        "count": 15,
+        "sharePct": 0.2,
+        "isClusterCompetitor": false
+      }
+    ],
+    "topServices": [
+      {
+        "service": "ПАП-тест; метод thin prep",
+        "count": 56,
+        "shareOfLeakPct": 12.4
+      },
+      {
+        "service": "Стаціонарне лікування загального напрямку",
+        "count": 49,
+        "shareOfLeakPct": 10.8
+      },
+      {
+        "service": "Рентгенографія грудної клітки",
+        "count": 25,
+        "shareOfLeakPct": 5.5
+      },
+      {
+        "service": "Консультація Хірурга-онколога",
+        "count": 21,
+        "shareOfLeakPct": 4.6
+      },
+      {
+        "service": "Консультація Травматолога",
+        "count": 20,
+        "shareOfLeakPct": 4.4
+      },
+      {
+        "service": "Консультація Хірурга",
+        "count": 16,
+        "shareOfLeakPct": 3.5
+      },
+      {
+        "service": "Консультація Офтальмолога",
+        "count": 14,
+        "shareOfLeakPct": 3.1
+      }
+    ],
+    "cohortInterceptions": {
+      "25596594": 3,
+      "33578224": 15,
+      "01993575": 0,
+      "01993546": 0,
+      "01993428": 5
+    }
+  },
+  "kpi4": {
+    "available": false,
+    "status": "НЕМАЄ_ДАНИХ",
+    "dolyna": null,
+    "peerMedianZones": 0,
+    "rows": []
+  },
+  "kpi5": {
+    "status": "РИЗИК",
+    "top3Pct": 72.1,
+    "activePackagesCount": 23,
+    "laggingPackagesCount": 6,
+    "allDolynaPackages": [
+      {
+        "package": "4. Стаціонарна допомога дорослим та дітям без проведення хірургічних операцій",
+        "contractUah": 62994281,
+        "paidUah": 43681301,
+        "execPct": 69.3,
+        "shareInBudgetPct": 36.2,
+        "peerMedianPaidUah": 48471683,
+        "kalushPaidUah": 59536671
+      },
+      {
+        "package": "9. Профілактика, діагностика, спостереження та лікування в амбулаторних умовах",
+        "contractUah": 42951228,
+        "paidUah": 32213421,
+        "execPct": 75,
+        "shareInBudgetPct": 26.7,
+        "peerMedianPaidUah": 30901504,
+        "kalushPaidUah": 7831700
+      },
+      {
+        "package": "53. Реабілітаційна допомога дорослим і дітям у стаціонарних умовах",
+        "contractUah": 14609291,
+        "paidUah": 11201115,
+        "execPct": 76.7,
+        "shareInBudgetPct": 9.3,
+        "peerMedianPaidUah": 7381745,
+        "kalushPaidUah": 12495985
+      },
+      {
+        "package": "3. Хірургічні операції дорослим та дітям у стаціонарних умовах",
+        "contractUah": 14611481,
+        "paidUah": 10593439,
+        "execPct": 72.5,
+        "shareInBudgetPct": 8.8,
+        "peerMedianPaidUah": 16778011,
+        "kalushPaidUah": 52908031
+      },
+      {
+        "package": "16. Лікування пацієнтів методом гемодіалізу в амбулаторних умовах",
+        "contractUah": 9822756,
+        "paidUah": 6585599,
+        "execPct": 67,
+        "shareInBudgetPct": 5.5,
+        "peerMedianPaidUah": 7480825,
+        "kalushPaidUah": 12360054
+      },
+      {
+        "package": "5. Медична допомога при гострому мозковому інсульті",
+        "contractUah": 6006597,
+        "paidUah": 4192114,
+        "execPct": 69.8,
+        "shareInBudgetPct": 3.5,
+        "peerMedianPaidUah": 7328403,
+        "kalushPaidUah": 10709937
+      },
+      {
+        "package": "23. Стаціонарна паліативна медична допомога дорослим і дітям",
+        "contractUah": 2594295,
+        "paidUah": 2511562,
+        "execPct": 96.8,
+        "shareInBudgetPct": 2.1,
+        "peerMedianPaidUah": 1292569,
+        "kalushPaidUah": 3498963
+      },
+      {
+        "package": "7. Медична допомога при пологах",
+        "contractUah": 3451236,
+        "paidUah": 2028358,
+        "execPct": 58.8,
+        "shareInBudgetPct": 1.7,
+        "peerMedianPaidUah": 4412436,
+        "kalushPaidUah": 4586511
+      },
+      {
+        "package": "54. Реабілітаційна допомога дорослим і дітям у амбулаторних умовах",
+        "contractUah": 3613880,
+        "paidUah": 2009274,
+        "execPct": 55.6,
+        "shareInBudgetPct": 1.7,
+        "peerMedianPaidUah": 1003014,
+        "kalushPaidUah": 850452
+      },
+      {
+        "package": "47. Хірургічні операції дорослим та дітям в умовах стаціонару одного дня",
+        "contractUah": 1568407,
+        "paidUah": 1120617,
+        "execPct": 71.4,
+        "shareInBudgetPct": 0.9,
+        "peerMedianPaidUah": 1256539,
+        "kalushPaidUah": 266190
+      },
+      {
+        "package": "60. Медичний огляд осіб, який організовується територіальними центрами комплектування та соціальної підтримки",
+        "contractUah": 1843704,
+        "paidUah": 1042823,
+        "execPct": 56.6,
+        "shareInBudgetPct": 0.9,
+        "peerMedianPaidUah": 698453,
+        "kalushPaidUah": 1491387
+      },
+      {
+        "package": "35. Ведення вагітності в амбулаторних умовах",
+        "contractUah": 1526534,
+        "paidUah": 977129,
+        "execPct": 64,
+        "shareInBudgetPct": 0.8,
+        "peerMedianPaidUah": 1453710,
+        "kalushPaidUah": 1453710
+      },
+      {
+        "package": "24. Мобільна паліативна медична допомога дорослим і дітям",
+        "contractUah": 1109217,
+        "paidUah": 496987,
+        "execPct": 44.8,
+        "shareInBudgetPct": 0.4,
+        "peerMedianPaidUah": 82338,
+        "kalushPaidUah": 173035
+      },
+      {
+        "package": "72. Психосоціальна та психіатрична допомога дорослим та дітям, що організовується центрами ментального (психічного) здоров'я та мобільними мультидисциплінарними командами",
+        "contractUah": 890342,
+        "paidUah": 440050,
+        "execPct": 49.4,
+        "shareInBudgetPct": 0.4,
+        "peerMedianPaidUah": 75246,
+        "kalushPaidUah": 75246
+      },
+      {
+        "package": "25. Медична реабілітація немовлят, які народилися передчасно та/або хворими, протягом перших трьох років життя",
+        "contractUah": 716270,
+        "paidUah": 418134,
+        "execPct": 58.4,
+        "shareInBudgetPct": 0.3,
+        "peerMedianPaidUah": 0,
+        "kalushPaidUah": 0
+      },
+      {
+        "package": "12. Езофагогастродуоденоскопія",
+        "contractUah": 571755,
+        "paidUah": 399975,
+        "execPct": 70,
+        "shareInBudgetPct": 0.3,
+        "peerMedianPaidUah": 417147,
+        "kalushPaidUah": 300038
+      },
+      {
+        "package": "34. Стоматологічна допомога дорослим та дітям",
+        "contractUah": 362666,
+        "paidUah": 272000,
+        "execPct": 75,
+        "shareInBudgetPct": 0.2,
+        "peerMedianPaidUah": 659757,
+        "kalushPaidUah": 0
+      },
+      {
+        "package": "13. Колоноскопія",
+        "contractUah": 271395,
+        "paidUah": 197336,
+        "execPct": 72.7,
+        "shareInBudgetPct": 0.2,
+        "peerMedianPaidUah": 142022,
+        "kalushPaidUah": 305665
+      },
+      {
+        "package": "50. Забезпечення кадрового потенціалу системи охорони здоров'я шляхом організації надання медичної допомоги із залученням лікарів-інтернів",
+        "contractUah": 253184,
+        "paidUah": 168789,
+        "execPct": 66.7,
+        "shareInBudgetPct": 0.1,
+        "peerMedianPaidUah": 725928,
+        "kalushPaidUah": 253184
+      },
+      {
+        "package": "22. Лікування осіб із психічними та поведінковими розладами внаслідок вживання опіоїдів із використанням препаратів замісної підтримувальної терапії",
+        "contractUah": 126027,
+        "paidUah": 87073,
+        "execPct": 69.1,
+        "shareInBudgetPct": 0.1,
+        "peerMedianPaidUah": 126600,
+        "kalushPaidUah": 0
+      },
+      {
+        "package": "21. Діагностика, лікування та супровід осіб із ВІЛ (та підозрою на ВІЛ)",
+        "contractUah": 122049,
+        "paidUah": 73298,
+        "execPct": 60.1,
+        "shareInBudgetPct": 0.1,
+        "peerMedianPaidUah": 60854,
+        "kalushPaidUah": 0
+      },
+      {
+        "package": "14. Цистоскопія",
+        "contractUah": 11723,
+        "paidUah": 11723,
+        "execPct": 100,
+        "shareInBudgetPct": 0,
+        "peerMedianPaidUah": 9770,
+        "kalushPaidUah": 0
+      },
+      {
+        "package": "15. Бронхоскопія",
+        "contractUah": 8253,
+        "paidUah": 0,
+        "execPct": 0,
+        "shareInBudgetPct": 0,
+        "peerMedianPaidUah": 1179,
+        "kalushPaidUah": 3537
+      }
+    ]
+  },
+  "kpi6": {
+    "status": "УВАГА",
+    "reserveUah": 12738660,
+    "missing": [
+      {
+        "package": "6. Медична допомога при гострому інфаркті міокарда",
+        "peersCount": 2,
+        "activePeerNames": [
+          "Коломийська ЦРЛ",
+          "Калуська ЦРЛ"
+        ],
+        "medianUah": 8090113,
+        "kalushUah": 8018744,
+        "nadvirnaUah": 0
+      },
+      {
+        "package": "42. Готовність закладу охорони здоров’я до надання медичної допомоги в надзвичайних ситуаціях",
+        "peersCount": 3,
+        "activePeerNames": [
+          "Коломийська ЦРЛ",
+          "Калуська ЦРЛ",
+          "Надвірнянська ЦРЛ"
+        ],
+        "medianUah": 3629223,
+        "kalushUah": 3629223,
+        "nadvirnaUah": 3629223
+      },
+      {
+        "package": "10. Мамографія",
+        "peersCount": 2,
+        "activePeerNames": [
+          "Коломийська ЦРЛ",
+          "Городенківська БЛІЛ"
+        ],
+        "medianUah": 195555,
+        "kalushUah": 0,
+        "nadvirnaUah": 0
+      },
+      {
+        "package": "55. Секційне дослідження",
+        "peersCount": 3,
+        "activePeerNames": [
+          "Коломийська ЦРЛ",
+          "Калуська ЦРЛ",
+          "Надвірнянська ЦРЛ"
+        ],
+        "medianUah": 111314,
+        "kalushUah": 111314,
+        "nadvirnaUah": 40331
+      },
+      {
+        "package": "67. Стоматологічна допомога окремій категорії осіб, які захищають/захищали незалежність, суверенітет та територіальну цілісність України (група послуг №2)",
+        "peersCount": 4,
+        "activePeerNames": [
+          "Коломийська ЦРЛ",
+          "Надвірнянська ЦРЛ",
+          "Косівська ЦРЛ",
+          "Городенківська БЛІЛ"
+        ],
+        "medianUah": 49276,
+        "kalushUah": 0,
+        "nadvirnaUah": 0
+      },
+      {
+        "package": "11. Гістероскопія",
+        "peersCount": 5,
+        "activePeerNames": [
+          "Коломийська ЦРЛ",
+          "Калуська ЦРЛ",
+          "Надвірнянська ЦРЛ",
+          "Косівська ЦРЛ",
+          "Городенківська БЛІЛ"
+        ],
+        "medianUah": 20350,
+        "kalushUah": 0,
+        "nadvirnaUah": 0
+      }
+    ],
+    "under": [
+      {
+        "package": "3. Хірургічні операції дорослим та дітям у стаціонарних умовах",
+        "dolynaUah": 10593439,
+        "medianUah": 16778011,
+        "kalushUah": 52908031,
+        "nadvirnaUah": 16668520,
+        "gapPct": -36.9,
+        "reserveUah": 6184573
+      },
+      {
+        "package": "5. Медична допомога при гострому мозковому інсульті",
+        "dolynaUah": 4192114,
+        "medianUah": 7328403,
+        "kalushUah": 10709937,
+        "nadvirnaUah": 0,
+        "gapPct": -42.8,
+        "reserveUah": 3136289
+      },
+      {
+        "package": "7. Медична допомога при пологах",
+        "dolynaUah": 2028358,
+        "medianUah": 4412436,
+        "kalushUah": 4586511,
+        "nadvirnaUah": 4238360,
+        "gapPct": -54,
+        "reserveUah": 2384078
+      },
+      {
+        "package": "50. Забезпечення кадрового потенціалу системи охорони здоров'я шляхом організації надання медичної допомоги із залученням лікарів-інтернів",
+        "dolynaUah": 168789,
+        "medianUah": 725928,
+        "kalushUah": 253184,
+        "nadvirnaUah": 720233,
+        "gapPct": -76.7,
+        "reserveUah": 557139
+      },
+      {
+        "package": "35. Ведення вагітності в амбулаторних умовах",
+        "dolynaUah": 977129,
+        "medianUah": 1453710,
+        "kalushUah": 1453710,
+        "nadvirnaUah": 1612263,
+        "gapPct": -32.8,
+        "reserveUah": 476581
+      },
+      {
+        "package": "34. Стоматологічна допомога дорослим та дітям",
+        "dolynaUah": 272000,
+        "medianUah": 659757,
+        "kalushUah": 0,
+        "nadvirnaUah": 136498,
+        "gapPct": -58.8,
+        "reserveUah": 387757
+      },
+      {
+        "package": "22. Лікування осіб із психічними та поведінковими розладами внаслідок вживання опіоїдів із використанням препаратів замісної підтримувальної терапії",
+        "dolynaUah": 87073,
+        "medianUah": 126600,
+        "kalushUah": 0,
+        "nadvirnaUah": 161544,
+        "gapPct": -31.2,
+        "reserveUah": 39527
+      }
+    ]
+  },
+  "cohortInsights": {
+    "periods": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+    ],
+    "monthlyByHosp": {
+      "25596594": {
+        "2026-01": 22388979,
+        "2026-02": 20491573,
+        "2026-03": 27183116,
+        "2026-04": 21603677,
+        "2026-05": 26550530,
+        "2026-06": 24504861,
+        "2026-07": 22796506,
+        "2026-08": 22213267,
+        "2026-09": 10241613
+      },
+      "33578224": {
+        "2026-01": 19816323,
+        "2026-02": 19233502,
+        "2026-03": 23776601,
+        "2026-04": 19799663,
+        "2026-05": 25260016,
+        "2026-06": 24010716,
+        "2026-07": 22620713,
+        "2026-08": 20265398,
+        "2026-09": 7114825
+      },
+      "01993457": {
+        "2026-01": 12015347,
+        "2026-02": 12965323,
+        "2026-03": 15975295,
+        "2026-04": 12146994,
+        "2026-05": 17195651,
+        "2026-06": 14506578,
+        "2026-07": 14628107,
+        "2026-08": 14839230,
+        "2026-09": 6449593
+      },
+      "01993575": {
+        "2026-01": 14385947,
+        "2026-02": 14036494,
+        "2026-03": 15201848,
+        "2026-04": 14127185,
+        "2026-05": 14524253,
+        "2026-06": 14404881,
+        "2026-07": 14965458,
+        "2026-08": 15155856,
+        "2026-09": 6967127
+      },
+      "01993546": {
+        "2026-01": 14521047,
+        "2026-02": 13652405,
+        "2026-03": 15125933,
+        "2026-04": 13659240,
+        "2026-05": 14642387,
+        "2026-06": 13512413,
+        "2026-07": 15312545,
+        "2026-08": 13734672,
+        "2026-09": 7550909
+      },
+      "01993428": {
+        "2026-01": 9950702,
+        "2026-02": 10510946,
+        "2026-03": 13130883,
+        "2026-04": 10451991,
+        "2026-05": 13878732,
+        "2026-06": 12060963,
+        "2026-07": 11495948,
+        "2026-08": 11430655,
+        "2026-09": 5668885
+      }
+    },
+    "scores": [
+      {
+        "edrpou": "25596594",
+        "shortName": "Коломийська ЦРЛ",
+        "hospital": "КНП «Коломийська ЦРЛ»",
+        "cluster": "Коломийський",
+        "compositeScore": 96,
+        "marketSharePct": 23.4,
+        "avgPaidPerPackageUah": 7070504,
+        "top3ConcentrationPct": 65.4,
+        "pillars": {
+          "scale": 100,
+          "execution": 98,
+          "momentum": 76,
+          "esozQuality": 100,
+          "breadth": 100,
+          "efficiency": 93
+        }
+      },
+      {
+        "edrpou": "33578224",
+        "shortName": "Калуська ЦРЛ",
+        "hospital": "КНП «Калуська ЦРЛ»",
+        "cluster": "Калуський",
+        "compositeScore": 89,
+        "marketSharePct": 21.5,
+        "avgPaidPerPackageUah": 7579073,
+        "top3ConcentrationPct": 68.7,
+        "pillars": {
+          "scale": 92,
+          "execution": 99,
+          "momentum": 30,
+          "esozQuality": 100,
+          "breadth": 86,
+          "efficiency": 100
+        }
+      },
+      {
+        "edrpou": "01993575",
+        "shortName": "Надвірнянська ЦРЛ",
+        "hospital": "КНП «Надвірнянська ЦРЛ»",
+        "cluster": "Надвірнянський",
+        "compositeScore": 86,
+        "marketSharePct": 14.7,
+        "avgPaidPerPackageUah": 4760348,
+        "top3ConcentrationPct": 76.5,
+        "pillars": {
+          "scale": 63,
+          "execution": 100,
+          "momentum": 99,
+          "esozQuality": 100,
+          "breadth": 93,
+          "efficiency": 63
+        }
+      },
+      {
+        "edrpou": "01993546",
+        "shortName": "Косівська ЦРЛ",
+        "hospital": "КНП «Косівська ЦРЛ»",
+        "cluster": "Косівський",
+        "compositeScore": 76,
+        "marketSharePct": 14.4,
+        "avgPaidPerPackageUah": 5795788,
+        "top3ConcentrationPct": 82.7,
+        "pillars": {
+          "scale": 61,
+          "execution": 96,
+          "momentum": 31,
+          "esozQuality": 96,
+          "breadth": 75,
+          "efficiency": 76
+        }
+      },
+      {
+        "edrpou": "01993457",
+        "shortName": "Долинська БЛ",
+        "hospital": "КНП «Долинська БЛ»",
+        "cluster": "Калуський",
+        "compositeScore": 84,
+        "marketSharePct": 14.3,
+        "avgPaidPerPackageUah": 5248788,
+        "top3ConcentrationPct": 72.1,
+        "pillars": {
+          "scale": 61,
+          "execution": 97,
+          "momentum": 100,
+          "esozQuality": 100,
+          "breadth": 82,
+          "efficiency": 69
+        }
+      },
+      {
+        "edrpou": "01993428",
+        "shortName": "Городенківська БЛІЛ",
+        "hospital": "КНП «Городенківська БЛІЛ»",
+        "cluster": "Коломийський",
+        "compositeScore": 80,
+        "marketSharePct": 11.7,
+        "avgPaidPerPackageUah": 4107488,
+        "top3ConcentrationPct": 76.2,
+        "pillars": {
+          "scale": 50,
+          "execution": 100,
+          "momentum": 88,
+          "esozQuality": 100,
+          "breadth": 86,
+          "efficiency": 54
+        }
+      }
+    ],
+    "packageMatrix": [
+      {
+        "package": "4. Стаціонарна допомога дорослим та дітям без проведення хірургічних операцій",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 70348556,
+            "paidUah": 51816140,
+            "execPct": 73.7
+          },
+          "33578224": {
+            "contractUah": 80498696,
+            "paidUah": 59536671,
+            "execPct": 74
+          },
+          "01993457": {
+            "contractUah": 62994281,
+            "paidUah": 43681301,
+            "execPct": 69.3
+          },
+          "01993575": {
+            "contractUah": 62762435,
+            "paidUah": 47125450,
+            "execPct": 75.1
+          },
+          "01993546": {
+            "contractUah": 69836041,
+            "paidUah": 48471683,
+            "execPct": 69.4
+          },
+          "01993428": {
+            "contractUah": 45996801,
+            "paidUah": 33112701,
+            "execPct": 72
+          }
+        },
+        "peerMedianPaidUah": 48471683,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 59536671,
+        "dolynaPaidUah": 43681301,
+        "dolynaContractUah": 62994281,
+        "dolynaRank": 5,
+        "activePeersCount": 5
+      },
+      {
+        "package": "3. Хірургічні операції дорослим та дітям у стаціонарних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 57978828,
+            "paidUah": 39266366,
+            "execPct": 67.7
+          },
+          "33578224": {
+            "contractUah": 68120687,
+            "paidUah": 52908031,
+            "execPct": 77.7
+          },
+          "01993457": {
+            "contractUah": 14611481,
+            "paidUah": 10593439,
+            "execPct": 72.5
+          },
+          "01993575": {
+            "contractUah": 22960429,
+            "paidUah": 16668520,
+            "execPct": 72.6
+          },
+          "01993546": {
+            "contractUah": 22927773,
+            "paidUah": 16778011,
+            "execPct": 73.2
+          },
+          "01993428": {
+            "contractUah": 18701709,
+            "paidUah": 12934273,
+            "execPct": 69.2
+          }
+        },
+        "peerMedianPaidUah": 16778011,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 52908031,
+        "dolynaPaidUah": 10593439,
+        "dolynaContractUah": 14611481,
+        "dolynaRank": 6,
+        "activePeersCount": 5
+      },
+      {
+        "package": "9. Профілактика, діагностика, спостереження та лікування в амбулаторних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 51195213,
+            "paidUah": 38396410,
+            "execPct": 75
+          },
+          "33578224": {
+            "contractUah": 10442266,
+            "paidUah": 7831700,
+            "execPct": 75
+          },
+          "01993457": {
+            "contractUah": 42951228,
+            "paidUah": 32213421,
+            "execPct": 75
+          },
+          "01993575": {
+            "contractUah": 41202006,
+            "paidUah": 30901504,
+            "execPct": 75
+          },
+          "01993546": {
+            "contractUah": 47217903,
+            "paidUah": 35413427,
+            "execPct": 75
+          },
+          "01993428": {
+            "contractUah": 38741420,
+            "paidUah": 29056065,
+            "execPct": 75
+          }
+        },
+        "peerMedianPaidUah": 30901504,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 38396410,
+        "dolynaPaidUah": 32213421,
+        "dolynaContractUah": 42951228,
+        "dolynaRank": 3,
+        "activePeersCount": 5
+      },
+      {
+        "package": "53. Реабілітаційна допомога дорослим і дітям у стаціонарних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 8919773,
+            "paidUah": 7381745,
+            "execPct": 82.8
+          },
+          "33578224": {
+            "contractUah": 17238568,
+            "paidUah": 12495985,
+            "execPct": 72.5
+          },
+          "01993457": {
+            "contractUah": 14609291,
+            "paidUah": 11201115,
+            "execPct": 76.7
+          },
+          "01993575": {
+            "contractUah": 9228169,
+            "paidUah": 7552549,
+            "execPct": 81.8
+          },
+          "01993546": {
+            "contractUah": 391426,
+            "paidUah": 241182,
+            "execPct": 61.6
+          },
+          "01993428": {
+            "contractUah": 8967218,
+            "paidUah": 6849959,
+            "execPct": 76.4
+          }
+        },
+        "peerMedianPaidUah": 7381745,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 12495985,
+        "dolynaPaidUah": 11201115,
+        "dolynaContractUah": 14609291,
+        "dolynaRank": 2,
+        "activePeersCount": 5
+      },
+      {
+        "package": "16. Лікування пацієнтів методом гемодіалізу в амбулаторних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 16984564,
+            "paidUah": 11281826,
+            "execPct": 66.4
+          },
+          "33578224": {
+            "contractUah": 18458472,
+            "paidUah": 12360054,
+            "execPct": 67
+          },
+          "01993457": {
+            "contractUah": 9822756,
+            "paidUah": 6585599,
+            "execPct": 67
+          },
+          "01993575": {
+            "contractUah": 10297572,
+            "paidUah": 7480825,
+            "execPct": 72.6
+          },
+          "01993546": {
+            "contractUah": 9340521,
+            "paidUah": 6298731,
+            "execPct": 67.4
+          },
+          "01993428": {
+            "contractUah": 6499044,
+            "paidUah": 5596399,
+            "execPct": 86.1
+          }
+        },
+        "peerMedianPaidUah": 7480825,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 12360054,
+        "dolynaPaidUah": 6585599,
+        "dolynaContractUah": 9822756,
+        "dolynaRank": 4,
+        "activePeersCount": 5
+      },
+      {
+        "package": "5. Медична допомога при гострому мозковому інсульті",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 11450088,
+            "paidUah": 10183075,
+            "execPct": 88.9
+          },
+          "33578224": {
+            "contractUah": 15018276,
+            "paidUah": 10709937,
+            "execPct": 71.3
+          },
+          "01993457": {
+            "contractUah": 6006597,
+            "paidUah": 4192114,
+            "execPct": 69.8
+          },
+          "01993575": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 6210040,
+            "paidUah": 4473730,
+            "execPct": 72
+          },
+          "01993428": {
+            "contractUah": 4880364,
+            "paidUah": 3112803,
+            "execPct": 63.8
+          }
+        },
+        "peerMedianPaidUah": 7328403,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 10709937,
+        "dolynaPaidUah": 4192114,
+        "dolynaContractUah": 6006597,
+        "dolynaRank": 4,
+        "activePeersCount": 4
+      },
+      {
+        "package": "7. Медична допомога при пологах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 14531520,
+            "paidUah": 8885419,
+            "execPct": 61.1
+          },
+          "33578224": {
+            "contractUah": 8537268,
+            "paidUah": 4586511,
+            "execPct": 53.7
+          },
+          "01993457": {
+            "contractUah": 3451236,
+            "paidUah": 2028358,
+            "execPct": 58.8
+          },
+          "01993575": {
+            "contractUah": 7084116,
+            "paidUah": 4238360,
+            "execPct": 59.8
+          },
+          "01993546": {
+            "contractUah": 4359456,
+            "paidUah": 2240276,
+            "execPct": 51.4
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 4412436,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 8885419,
+        "dolynaPaidUah": 2028358,
+        "dolynaContractUah": 3451236,
+        "dolynaRank": 5,
+        "activePeersCount": 4
+      },
+      {
+        "package": "6. Медична допомога при гострому інфаркті міокарда",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 10321164,
+            "paidUah": 8161482,
+            "execPct": 79.1
+          },
+          "33578224": {
+            "contractUah": 14723349,
+            "paidUah": 8018744,
+            "execPct": 54.5
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 8090113,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 8161482,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 2
+      },
+      {
+        "package": "19. Психіатрична допомога дорослим та дітям у стаціонарних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 7124758,
+            "paidUah": 5343569,
+            "execPct": 75
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 5343569,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 5343569,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 1
+      },
+      {
+        "package": "54. Реабілітаційна допомога дорослим і дітям у амбулаторних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 10322280,
+            "paidUah": 4642862,
+            "execPct": 45
+          },
+          "33578224": {
+            "contractUah": 1115542,
+            "paidUah": 850452,
+            "execPct": 76.2
+          },
+          "01993457": {
+            "contractUah": 3613880,
+            "paidUah": 2009274,
+            "execPct": 55.6
+          },
+          "01993575": {
+            "contractUah": 2142360,
+            "paidUah": 1224824,
+            "execPct": 57.2
+          },
+          "01993546": {
+            "contractUah": 1969240,
+            "paidUah": 1003014,
+            "execPct": 50.9
+          },
+          "01993428": {
+            "contractUah": 1179380,
+            "paidUah": 978128,
+            "execPct": 82.9
+          }
+        },
+        "peerMedianPaidUah": 1003014,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 4642862,
+        "dolynaPaidUah": 2009274,
+        "dolynaContractUah": 3613880,
+        "dolynaRank": 2,
+        "activePeersCount": 5
+      },
+      {
+        "package": "42. Готовність закладу охорони здоров’я до надання медичної допомоги в надзвичайних ситуаціях",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 4838964,
+            "paidUah": 3629223,
+            "execPct": 75
+          },
+          "33578224": {
+            "contractUah": 4838964,
+            "paidUah": 3629223,
+            "execPct": 75
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 4838964,
+            "paidUah": 3629223,
+            "execPct": 75
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 3629223,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 3629223,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 3
+      },
+      {
+        "package": "23. Стаціонарна паліативна медична допомога дорослим і дітям",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "33578224": {
+            "contractUah": 5284675,
+            "paidUah": 3498963,
+            "execPct": 66.2
+          },
+          "01993457": {
+            "contractUah": 2594295,
+            "paidUah": 2511562,
+            "execPct": 96.8
+          },
+          "01993575": {
+            "contractUah": 1484950,
+            "paidUah": 845012,
+            "execPct": 56.9
+          },
+          "01993546": {
+            "contractUah": 768680,
+            "paidUah": 767076,
+            "execPct": 99.8
+          },
+          "01993428": {
+            "contractUah": 2061460,
+            "paidUah": 1740126,
+            "execPct": 84.4
+          }
+        },
+        "peerMedianPaidUah": 1292569,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 3498963,
+        "dolynaPaidUah": 2511562,
+        "dolynaContractUah": 2594295,
+        "dolynaRank": 2,
+        "activePeersCount": 4
+      },
+      {
+        "package": "34. Стоматологічна допомога дорослим та дітям",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 2719997,
+            "paidUah": 2039998,
+            "execPct": 75
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 362666,
+            "paidUah": 272000,
+            "execPct": 75
+          },
+          "01993575": {
+            "contractUah": 205576,
+            "paidUah": 136498,
+            "execPct": 66.4
+          },
+          "01993546": {
+            "contractUah": 897939,
+            "paidUah": 673454,
+            "execPct": 75
+          },
+          "01993428": {
+            "contractUah": 861413,
+            "paidUah": 646060,
+            "execPct": 75
+          }
+        },
+        "peerMedianPaidUah": 659757,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 2039998,
+        "dolynaPaidUah": 272000,
+        "dolynaContractUah": 362666,
+        "dolynaRank": 4,
+        "activePeersCount": 4
+      },
+      {
+        "package": "47. Хірургічні операції дорослим та дітям в умовах стаціонару одного дня",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 1383678,
+            "paidUah": 1275612,
+            "execPct": 92.2
+          },
+          "33578224": {
+            "contractUah": 281746,
+            "paidUah": 266190,
+            "execPct": 94.5
+          },
+          "01993457": {
+            "contractUah": 1568407,
+            "paidUah": 1120617,
+            "execPct": 71.4
+          },
+          "01993575": {
+            "contractUah": 324591,
+            "paidUah": 184345,
+            "execPct": 56.8
+          },
+          "01993546": {
+            "contractUah": 2520985,
+            "paidUah": 2002420,
+            "execPct": 79.4
+          },
+          "01993428": {
+            "contractUah": 1757322,
+            "paidUah": 1256539,
+            "execPct": 71.5
+          }
+        },
+        "peerMedianPaidUah": 1256539,
+        "leaderEdrpou": "01993546",
+        "leaderShortName": "Косівська ЦРЛ",
+        "leaderPaidUah": 2002420,
+        "dolynaPaidUah": 1120617,
+        "dolynaContractUah": 1568407,
+        "dolynaRank": 4,
+        "activePeersCount": 5
+      },
+      {
+        "package": "35. Ведення вагітності в амбулаторних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 2853955,
+            "paidUah": 1823360,
+            "execPct": 63.9
+          },
+          "33578224": {
+            "contractUah": 2198541,
+            "paidUah": 1453710,
+            "execPct": 66.1
+          },
+          "01993457": {
+            "contractUah": 1526534,
+            "paidUah": 977129,
+            "execPct": 64
+          },
+          "01993575": {
+            "contractUah": 2428996,
+            "paidUah": 1612263,
+            "execPct": 66.4
+          },
+          "01993546": {
+            "contractUah": 1591061,
+            "paidUah": 1100653,
+            "execPct": 69.2
+          },
+          "01993428": {
+            "contractUah": 599183,
+            "paidUah": 383477,
+            "execPct": 64
+          }
+        },
+        "peerMedianPaidUah": 1453710,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 1823360,
+        "dolynaPaidUah": 977129,
+        "dolynaContractUah": 1526534,
+        "dolynaRank": 5,
+        "activePeersCount": 5
+      },
+      {
+        "package": "60. Медичний огляд осіб, який організовується територіальними центрами комплектування та соціальної підтримки",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 1129357,
+            "paidUah": 698453,
+            "execPct": 61.8
+          },
+          "33578224": {
+            "contractUah": 2358493,
+            "paidUah": 1491387,
+            "execPct": 63.2
+          },
+          "01993457": {
+            "contractUah": 1843704,
+            "paidUah": 1042823,
+            "execPct": 56.6
+          },
+          "01993575": {
+            "contractUah": 1960260,
+            "paidUah": 978364,
+            "execPct": 49.9
+          },
+          "01993546": {
+            "contractUah": 9713,
+            "paidUah": 9713,
+            "execPct": 100
+          },
+          "01993428": {
+            "contractUah": 986311,
+            "paidUah": 577482,
+            "execPct": 58.5
+          }
+        },
+        "peerMedianPaidUah": 698453,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 1491387,
+        "dolynaPaidUah": 1042823,
+        "dolynaContractUah": 1843704,
+        "dolynaRank": 2,
+        "activePeersCount": 5
+      },
+      {
+        "package": "50. Забезпечення кадрового потенціалу системи охорони здоров'я шляхом організації надання медичної допомоги із залученням лікарів-інтернів",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 1392513,
+            "paidUah": 791201,
+            "execPct": 56.8
+          },
+          "33578224": {
+            "contractUah": 379776,
+            "paidUah": 253184,
+            "execPct": 66.7
+          },
+          "01993457": {
+            "contractUah": 253184,
+            "paidUah": 168789,
+            "execPct": 66.7
+          },
+          "01993575": {
+            "contractUah": 1139329,
+            "paidUah": 720233,
+            "execPct": 63.2
+          },
+          "01993546": {
+            "contractUah": 1898881,
+            "paidUah": 1134008,
+            "execPct": 59.7
+          },
+          "01993428": {
+            "contractUah": 1139329,
+            "paidUah": 725928,
+            "execPct": 63.7
+          }
+        },
+        "peerMedianPaidUah": 725928,
+        "leaderEdrpou": "01993546",
+        "leaderShortName": "Косівська ЦРЛ",
+        "leaderPaidUah": 1134008,
+        "dolynaPaidUah": 168789,
+        "dolynaContractUah": 253184,
+        "dolynaRank": 6,
+        "activePeersCount": 5
+      },
+      {
+        "package": "72. Психосоціальна та психіатрична допомога дорослим та дітям, що організовується центрами ментального (психічного) здоров'я та мобільними мультидисциплінарними командами",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 1769919,
+            "paidUah": 1050553,
+            "execPct": 59.4
+          },
+          "33578224": {
+            "contractUah": 175574,
+            "paidUah": 75246,
+            "execPct": 42.9
+          },
+          "01993457": {
+            "contractUah": 890342,
+            "paidUah": 440050,
+            "execPct": 49.4
+          },
+          "01993575": {
+            "contractUah": 25082,
+            "paidUah": 25082,
+            "execPct": 100
+          },
+          "01993546": {
+            "contractUah": 501640,
+            "paidUah": 25082,
+            "execPct": 5
+          },
+          "01993428": {
+            "contractUah": 622452,
+            "paidUah": 388179,
+            "execPct": 62.4
+          }
+        },
+        "peerMedianPaidUah": 75246,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 1050553,
+        "dolynaPaidUah": 440050,
+        "dolynaContractUah": 890342,
+        "dolynaRank": 2,
+        "activePeersCount": 5
+      },
+      {
+        "package": "1. Первинна медична допомога",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "33578224": {
+            "contractUah": 1358021,
+            "paidUah": 1038182,
+            "execPct": 76.4
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 1038182,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 1038182,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 1
+      },
+      {
+        "package": "12. Езофагогастродуоденоскопія",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 1004092,
+            "paidUah": 594096,
+            "execPct": 59.2
+          },
+          "33578224": {
+            "contractUah": 357092,
+            "paidUah": 300038,
+            "execPct": 84
+          },
+          "01993457": {
+            "contractUah": 571755,
+            "paidUah": 399975,
+            "execPct": 70
+          },
+          "01993575": {
+            "contractUah": 341357,
+            "paidUah": 175242,
+            "execPct": 51.3
+          },
+          "01993546": {
+            "contractUah": 830409,
+            "paidUah": 528227,
+            "execPct": 63.6
+          },
+          "01993428": {
+            "contractUah": 708438,
+            "paidUah": 417147,
+            "execPct": 58.9
+          }
+        },
+        "peerMedianPaidUah": 417147,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 594096,
+        "dolynaPaidUah": 399975,
+        "dolynaContractUah": 571755,
+        "dolynaRank": 4,
+        "activePeersCount": 5
+      },
+      {
+        "package": "24. Мобільна паліативна медична допомога дорослим і дітям",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "33578224": {
+            "contractUah": 173315,
+            "paidUah": 173035,
+            "execPct": 99.8
+          },
+          "01993457": {
+            "contractUah": 1109217,
+            "paidUah": 496987,
+            "execPct": 44.8
+          },
+          "01993575": {
+            "contractUah": 69326,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 207978,
+            "paidUah": 82124,
+            "execPct": 39.5
+          },
+          "01993428": {
+            "contractUah": 121321,
+            "paidUah": 82551,
+            "execPct": 68
+          }
+        },
+        "peerMedianPaidUah": 82338,
+        "leaderEdrpou": "01993457",
+        "leaderShortName": "Долинська БЛ",
+        "leaderPaidUah": 496987,
+        "dolynaPaidUah": 496987,
+        "dolynaContractUah": 1109217,
+        "dolynaRank": 1,
+        "activePeersCount": 4
+      },
+      {
+        "package": "25. Медична реабілітація немовлят, які народилися передчасно та/або хворими, протягом перших трьох років життя",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 716270,
+            "paidUah": 418134,
+            "execPct": 58.4
+          },
+          "01993575": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 0,
+        "leaderEdrpou": "01993457",
+        "leaderShortName": "Долинська БЛ",
+        "leaderPaidUah": 418134,
+        "dolynaPaidUah": 418134,
+        "dolynaContractUah": 716270,
+        "dolynaRank": 1,
+        "activePeersCount": 0
+      },
+      {
+        "package": "13. Колоноскопія",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 17710,
+            "paidUah": 10810,
+            "execPct": 61
+          },
+          "33578224": {
+            "contractUah": 390534,
+            "paidUah": 305665,
+            "execPct": 78.3
+          },
+          "01993457": {
+            "contractUah": 271395,
+            "paidUah": 197336,
+            "execPct": 72.7
+          },
+          "01993575": {
+            "contractUah": 9200,
+            "paidUah": 1150,
+            "execPct": 12.5
+          },
+          "01993546": {
+            "contractUah": 290374,
+            "paidUah": 210910,
+            "execPct": 72.6
+          },
+          "01993428": {
+            "contractUah": 211942,
+            "paidUah": 142022,
+            "execPct": 67
+          }
+        },
+        "peerMedianPaidUah": 142022,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 305665,
+        "dolynaPaidUah": 197336,
+        "dolynaContractUah": 271395,
+        "dolynaRank": 3,
+        "activePeersCount": 5
+      },
+      {
+        "package": "67. Стоматологічна допомога окремій категорії осіб, які захищають/захищали незалежність, суверенітет та територіальну цілісність України (група послуг №2)",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 22314,
+            "paidUah": 22309,
+            "execPct": 100
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 546088,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 546088,
+            "paidUah": 76242,
+            "execPct": 14
+          },
+          "01993428": {
+            "contractUah": 271529,
+            "paidUah": 236181,
+            "execPct": 87
+          }
+        },
+        "peerMedianPaidUah": 49276,
+        "leaderEdrpou": "01993428",
+        "leaderShortName": "Городенківська БЛІЛ",
+        "leaderPaidUah": 236181,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 4
+      },
+      {
+        "package": "55. Секційне дослідження",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 290385,
+            "paidUah": 216176,
+            "execPct": 74.4
+          },
+          "33578224": {
+            "contractUah": 251667,
+            "paidUah": 111314,
+            "execPct": 44.2
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 80663,
+            "paidUah": 40331,
+            "execPct": 50
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 111314,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 216176,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 3
+      },
+      {
+        "package": "10. Мамографія",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 423185,
+            "paidUah": 184740,
+            "execPct": 43.7
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 234965,
+            "paidUah": 206371,
+            "execPct": 87.8
+          }
+        },
+        "peerMedianPaidUah": 195556,
+        "leaderEdrpou": "01993428",
+        "leaderShortName": "Городенківська БЛІЛ",
+        "leaderPaidUah": 206371,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 2
+      },
+      {
+        "package": "22. Лікування осіб із психічними та поведінковими розладами внаслідок вживання опіоїдів із використанням препаратів замісної підтримувальної терапії",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 191905,
+            "paidUah": 126600,
+            "execPct": 66
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 126027,
+            "paidUah": 87073,
+            "execPct": 69.1
+          },
+          "01993575": {
+            "contractUah": 251481,
+            "paidUah": 161544,
+            "execPct": 64.2
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 103113,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 126600,
+        "leaderEdrpou": "01993575",
+        "leaderShortName": "Надвірнянська ЦРЛ",
+        "leaderPaidUah": 161544,
+        "dolynaPaidUah": 87073,
+        "dolynaContractUah": 126027,
+        "dolynaRank": 3,
+        "activePeersCount": 3
+      },
+      {
+        "package": "21. Діагностика, лікування та супровід осіб із ВІЛ (та підозрою на ВІЛ)",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 208984,
+            "paidUah": 130572,
+            "execPct": 62.5
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 122049,
+            "paidUah": 73298,
+            "execPct": 60.1
+          },
+          "01993575": {
+            "contractUah": 8182,
+            "paidUah": 7159,
+            "execPct": 87.5
+          },
+          "01993546": {
+            "contractUah": 156823,
+            "paidUah": 114549,
+            "execPct": 73
+          },
+          "01993428": {
+            "contractUah": 61366,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 60854,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 130572,
+        "dolynaPaidUah": 73298,
+        "dolynaContractUah": 122049,
+        "dolynaRank": 3,
+        "activePeersCount": 4
+      },
+      {
+        "package": "11. Гістероскопія",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 40700,
+            "paidUah": 20350,
+            "execPct": 50
+          },
+          "33578224": {
+            "contractUah": 16759,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 16759,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 67038,
+            "paidUah": 67038,
+            "execPct": 100
+          },
+          "01993428": {
+            "contractUah": 172382,
+            "paidUah": 116597,
+            "execPct": 67.6
+          }
+        },
+        "peerMedianPaidUah": 20350,
+        "leaderEdrpou": "01993428",
+        "leaderShortName": "Городенківська БЛІЛ",
+        "leaderPaidUah": 116597,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 5
+      },
+      {
+        "package": "14. Цистоскопія",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 6839,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "33578224": {
+            "contractUah": 6839,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 11723,
+            "paidUah": 11723,
+            "execPct": 100
+          },
+          "01993575": {
+            "contractUah": 164128,
+            "paidUah": 60571,
+            "execPct": 36.9
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 45917,
+            "paidUah": 19539,
+            "execPct": 42.6
+          }
+        },
+        "peerMedianPaidUah": 9770,
+        "leaderEdrpou": "01993575",
+        "leaderShortName": "Надвірнянська ЦРЛ",
+        "leaderPaidUah": 60571,
+        "dolynaPaidUah": 11723,
+        "dolynaContractUah": 11723,
+        "dolynaRank": 3,
+        "activePeersCount": 4
+      },
+      {
+        "package": "15. Бронхоскопія",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 9432,
+            "paidUah": 1179,
+            "execPct": 12.5
+          },
+          "33578224": {
+            "contractUah": 12969,
+            "paidUah": 3537,
+            "execPct": 27.3
+          },
+          "01993457": {
+            "contractUah": 8253,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 8253,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 8253,
+            "paidUah": 1179,
+            "execPct": 14.3
+          }
+        },
+        "peerMedianPaidUah": 1179,
+        "leaderEdrpou": "33578224",
+        "leaderShortName": "Калуська ЦРЛ",
+        "leaderPaidUah": 3537,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 8253,
+        "dolynaRank": 4,
+        "activePeersCount": 4
+      },
+      {
+        "package": "37. Лікування пацієнтів методом перитонеального діалізу в амбулаторних умовах",
+        "byHospital": {
+          "25596594": {
+            "contractUah": 237090,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "33578224": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993457": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993575": {
+            "contractUah": 237090,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993546": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          },
+          "01993428": {
+            "contractUah": 0,
+            "paidUah": 0,
+            "execPct": 0
+          }
+        },
+        "peerMedianPaidUah": 0,
+        "leaderEdrpou": "25596594",
+        "leaderShortName": "Коломийська ЦРЛ",
+        "leaderPaidUah": 0,
+        "dolynaPaidUah": 0,
+        "dolynaContractUah": 0,
+        "dolynaRank": null,
+        "activePeersCount": 2
+      }
+    ],
+    "cohortTotalPaidUah": 844654303,
+    "cohortTotalContractUah": 1177282423
+  }
+}

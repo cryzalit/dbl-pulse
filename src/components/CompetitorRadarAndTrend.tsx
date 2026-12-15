@@ -52,6 +52,15 @@ export function CompetitorRadarAndTrend({
   const dolynaScore = scores.find((s) => s.edrpou === BASELINE_EDRPOU);
   const compScore = scores.find((s) => s.edrpou === selectedCompetitor);
 
+  const isTrailingPartialMonth = useMemo(() => {
+    if (periods.length < 2) return false;
+    const lastP = periods[periods.length - 1];
+    const prevP = periods[periods.length - 2];
+    const lastSum = Object.keys(COHORT).reduce((s, c) => s + (monthlyByHosp[c]?.[lastP] || 0), 0);
+    const prevSum = Object.keys(COHORT).reduce((s, c) => s + (monthlyByHosp[c]?.[prevP] || 0), 0);
+    return prevSum > 0 && lastSum < prevSum * 0.65;
+  }, [periods, monthlyByHosp]);
+
   // Розрахунок діапазону Y для графіка місячних оплат
   const { maxValMln, yTicks } = useMemo(() => {
     let maxUah = 1_000_000;
@@ -126,6 +135,9 @@ export function CompetitorRadarAndTrend({
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Наведіть на місяць, щоб порівняти виторг Долинської БЛ та кожного конкурента (млн грн)
+              {isTrailingPartialMonth && periods.length > 0
+                ? ` • ${periods[periods.length - 1]}: проміжний транш НСЗУ`
+                : ""}
             </p>
           </div>
           {activePeriod && (
