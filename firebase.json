@@ -10,7 +10,7 @@
       {
         "source": "**",
         "run": {
-          "serviceId": "dolyna-nhsu-web",
+          "serviceId": "dbl-pulse",
           "region": "europe-central2"
         }
       }
