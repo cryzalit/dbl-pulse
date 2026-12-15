@@ -1,4 +1,14 @@
 {
+  "apphosting": {
+    "backendId": "dbl-pulse",
+    "rootDir": "/",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "data",
+      ".next"
+    ]
+  },
   "hosting": {
     "public": "public",
     "ignore": [
